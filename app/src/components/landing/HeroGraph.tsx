@@ -54,8 +54,8 @@ export function HeroGraph() {
         <svg viewBox="0 0 1000 300" preserveAspectRatio="none">
           <defs>
             <linearGradient id="lpg-fill" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#ff6b13" stopOpacity="0.26" />
-              <stop offset="0.85" stopColor="#ff6b13" stopOpacity="0" />
+              <stop offset="0" stopColor="#3a87fa" stopOpacity="0.26" />
+              <stop offset="0.85" stopColor="#3a87fa" stopOpacity="0" />
             </linearGradient>
           </defs>
           <path className="area" d={`${LINE} L1000 300 L0 300 Z`} fill="url(#lpg-fill)" />

@@ -79,7 +79,7 @@ export function WickDemo({ onPhase }: { onPhase?: (phase: number) => void }) {
   }, []);
 
   return (
-    <div className="lp-wick" ref={root} data-phase={phase} role="img" aria-label="The same price wick liquidates a normal perp, while the Pango position stays open and settles in profit at expiry">
+    <div className="lp-wick" ref={root} data-phase={phase} role="img" aria-label="The same price wick liquidates a normal perp, while the Shachi position stays open and settles in profit at expiry">
       <div className="lane perp">
         <div className="lane-h">
           <span>Normal perp · 10x</span>
@@ -103,7 +103,7 @@ export function WickDemo({ onPhase }: { onPhase?: (phase: number) => void }) {
       </div>
       <div className="lane pango">
         <div className="lane-h">
-          <span>Pango · 10x</span>
+          <span>Shachi · 10x</span>
           <span className={`st ${phase >= 3 ? "win" : phase >= 1 ? "held" : ""}`}>{phase >= 3 ? "Settled in profit" : phase >= 1 ? "Still open" : "Open"}</span>
         </div>
         <svg viewBox="0 0 560 170" aria-hidden="true">

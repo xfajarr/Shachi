@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
@@ -19,17 +20,13 @@ import { WalletBalances } from "./WalletBalances";
 
 /** Bottom tab bar icons for phones (18px line icons, currentColor). */
 const TAB_ICONS: Record<string, React.ReactNode> = {
-  "/perps": <path d="M3 14l4-5 3 3 5-7M12 5h3v3" />,
-  "/fade": <><path d="M4 7h11l-3-3" /><path d="M16 13H5l3 3" /></>,
-  "/leaderboard": <><path d="M6 3h8v4a4 4 0 0 1-8 0V3z" /><path d="M6 5H3.5a2.5 2.5 0 0 0 2.5 3M14 5h2.5A2.5 2.5 0 0 1 14 8M10 11v3M7 17h6M8 14h4" /></>,
-  "/portfolio": <><rect x="3" y="5" width="14" height="11" rx="2.5" /><path d="M13 10.5h4M3 8h14" /></>,
+  "/duels": <><path d="M4 7h11l-3-3" /><path d="M16 13H5l3 3" /></>,
+  "/races": <path d="M3 14l4-5 3 3 5-7M12 5h3v3" />,
 };
 
 const NAV = [
-  { href: "/perps", label: "Perps" },
-  { href: "/fade", label: "Fade" },
-  { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/portfolio", label: "Portofolio" },
+  { href: "/duels", label: "Duels" },
+  { href: "/races", label: "Races" },
 ];
 
 /** Price with sensible precision for anything from BTC to BONK. */
@@ -99,7 +96,7 @@ function WalletButton() {
   );
 
   function runAuth(action: () => Promise<void>) {
-    void action().catch((error: unknown) => toast("Pango account", error instanceof Error ? error.message : "Try again.", "down"));
+    void action().catch((error: unknown) => toast("Shachi account", error instanceof Error ? error.message : "Try again.", "down"));
   }
 
   if (!publicKey && demo)
@@ -128,10 +125,10 @@ function WalletButton() {
         <div className="menu" onKeyDown={(e) => { if (e.key === "Escape") { setMenu(false); addressButton.current?.focus(); } }}>
           {auth.checking ? <p role="status">Checking session...</p> : (
             <>
-              {auth.signedIn && <p role="status">Signed in to Pango</p>}
+              {auth.signedIn && <p role="status">Signed in to Shachi</p>}
               {auth.restoreError && <p role="status">Could not restore your session.</p>}
               {!auth.signedIn && !auth.pending && !auth.authOff && (
-                <button onClick={() => runAuth(auth.signIn)}>Sign in to Pango</button>
+                <button onClick={() => runAuth(auth.signIn)}>Sign in to Shachi</button>
               )}
               {auth.hasSession && (
                 <button disabled={auth.pending || auth.checking} onClick={() => runAuth(auth.signOut)}>Sign out{auth.signedIn ? "" : " of previous wallet"}</button>
@@ -156,8 +153,9 @@ export function TopBar() {
       <div className="gut top-bar">
         <DotGlow origin={[0.5, 0]} reach={0.45} strength={0.9} />
         <div className="top-in max">
-          <Link className="brand" href="/perps" aria-label="Pango home">
-            <span>pango</span>
+          <Link className="brand" href="/" aria-label="Shachi home">
+            <Image src="/shachi-mark.png" alt="" width={36} height={28} priority />
+            <span>shachi</span>
           </Link>
           <Slide as="nav" className="nav" aria-label="Main">
             {NAV.map((n) => (

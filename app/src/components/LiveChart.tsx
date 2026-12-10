@@ -37,7 +37,7 @@ export function LiveChart({
       <Liveline
         key={mode}
         theme="dark"
-        color="#ff6b13"
+        color="#3a87fa"
         mode={mode}
         data={data}
         value={value}

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 // [dot colour, colour a dot flares to]
 const TONES = {
-  orange: ["255, 120, 40", "255, 200, 155"],
+  orange: ["58, 135, 250", "170, 205, 255"], // Shachi blue; key kept so callers stay unchanged
   up: ["52, 211, 153", "170, 245, 210"],
   down: ["248, 96, 122", "255, 180, 192"],
 } as const;

@@ -138,12 +138,12 @@ export function PriceChart({
     series.current = c.addSeries(CandlestickSeries, {
       upColor: "#34d399", downColor: "#f8607a", wickUpColor: "#34d399", wickDownColor: "#f8607a", borderVisible: false,
       priceLineVisible: true,
-      priceLineColor: "#ff6b13",
+      priceLineColor: "#3a87fa",
       priceLineStyle: LineStyle.Dotted,
       lastValueVisible: true,
     });
     line.current = c.addSeries(LineSeries, {
-      color: "#ff6b13", lineWidth: 2, visible: false, priceLineVisible: true, priceLineStyle: LineStyle.Dotted, lastValueVisible: true,
+      color: "#3a87fa", lineWidth: 2, visible: false, priceLineVisible: true, priceLineStyle: LineStyle.Dotted, lastValueVisible: true,
       crosshairMarkerVisible: true,
     });
     markers.current = createSeriesMarkers(series.current, []);

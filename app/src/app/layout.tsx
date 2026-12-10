@@ -7,8 +7,8 @@ import "./globals.css";
 const mona = Mona_Sans({ variable: "--font-mona", subsets: ["latin"], axes: ["wdth"] });
 
 export const metadata: Metadata = {
-  title: "Pango",
-  description: "Leverage on SOL, BTC and ETH with no liquidation before expiry. You can still lose your whole stake, and profit is capped at ~3x.",
+  title: "Shachi",
+  description: "Trade the CoinGecko leaderboard on Solana. No liquidation before expiry. You can still lose your whole stake, and profit is capped at ~3x.",
 };
 
 export const viewport: Viewport = { themeColor: "#000000" };

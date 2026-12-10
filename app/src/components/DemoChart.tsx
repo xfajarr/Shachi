@@ -36,7 +36,7 @@ export function DemoChart({ bars, shown, lines, decimals }: { bars: DemoBar[]; s
       handleScroll: false,
       handleScale: false,
     });
-    series.current = c.addSeries(CandlestickSeries, { upColor: "#34d399", downColor: "#f8607a", wickUpColor: "#34d399", wickDownColor: "#f8607a", borderVisible: false, priceLineColor: "#ff6b13" });
+    series.current = c.addSeries(CandlestickSeries, { upColor: "#34d399", downColor: "#f8607a", wickUpColor: "#34d399", wickDownColor: "#f8607a", borderVisible: false, priceLineColor: "#3a87fa" });
     chart.current = c;
     return () => {
       c.remove();
