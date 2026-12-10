@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 
 const STEPS = [
-  { title: "Pick a side", body: "Long if you think SOL or BTC goes up. Short if you think it goes down." },
-  { title: "Set leverage and time", body: "Up to 50x on a 15m round, 10x on a full day. Shorter rounds allow more." },
-  { title: "Settle at expiry", body: "Your payout follows the price between your floor and your cap. Or close early at fair value." },
+  { title: "Pick a duel or a race", body: "A duel is two neighbours on the CoinGecko top 100. A race is four coins from one category, for one week." },
+  { title: "Make your call", body: "Back the challenger to overtake, or the leader to hold. In a race, back the coin you think beats the field." },
+  { title: "CoinGecko settles it", body: "At the end of your round, CoinGecko market caps decide. Your payout scales with the move, up to a cap." },
 ];
 const N = STEPS.length;
 const TICKS = Array.from({ length: 22 });

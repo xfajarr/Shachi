@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
-/* pango.trade
+/* shachi
    Layout: sticky header + live coin marquee, then each page as roomy 16px-radius frames on a 16px grid.
-   Obsidian blacks and whites carry the UI; a hot orange is the only accent: primary actions, selection and focus. */
+   Obsidian blacks and whites carry the UI; Shachi blue (#3a87fa, from the orca logo) is the only accent: primary actions, selection and focus. */
 :root {
   color-scheme: dark;
   --bg: #000000;
@@ -15,16 +15,16 @@
   --fg2: #d8dbe0;
   --muted: #8a8f98;
   --dim: #5e626b;
-  --accent: #ff6b13;
-  --accent-soft: rgba(255, 107, 19, 0.1);
-  --accent-line: rgba(255, 107, 19, 0.4);
-  --primary: #ff6b13;
-  --primary-hover: #ff7d2e;
+  --accent: #3a87fa;
+  --accent-soft: rgba(58, 135, 250, 0.1);
+  --accent-line: rgba(58, 135, 250, 0.4);
+  --primary: #3a87fa;
+  --primary-hover: #5a9cfb;
   --primary-ink: #ffffff;
   /* orange CTA: flat fill, deeper base, soft glow */
-  --cta-fill: #ff6b13;
-  --cta-fill-hover: #ff7d2e;
-  --cta-shadow: 0 3px 0 #b84300, 0 10px 28px -6px rgba(255, 107, 19, 0.55);
+  --cta-fill: #3a87fa;
+  --cta-fill-hover: #5a9cfb;
+  --cta-shadow: 0 3px 0 #1d56b8, 0 10px 28px -6px rgba(58, 135, 250, 0.55);
   --up: #34d399;
   --up-soft: rgba(52, 211, 153, 0.1);
   --down: #f8607a;
@@ -174,7 +174,7 @@ tr:last-child td { border-bottom: 0; }
 .dollar-menu button { display: flex; align-items: center; gap: 8px; }
 .dollar-menu button[aria-selected="true"] { background: var(--s3); }
 .inp .max { height: 28px; padding: 0 12px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600; transition: background 0.2s ease, opacity 0.2s ease; }
-.inp .max:hover:not(:disabled) { background: rgba(255, 107, 19, 0.18); opacity: 1; }
+.inp .max:hover:not(:disabled) { background: rgba(58, 135, 250, 0.18); opacity: 1; }
 .inp .max:hover { opacity: 0.88; }
 .inp .max:disabled { opacity: 0.35; cursor: not-allowed; }
 .quick { display: flex; gap: 6px; }
@@ -199,7 +199,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; heigh
 .payoff svg { display: block; width: 100%; height: auto; }
 .cta { width: 100%; height: 54px; border-radius: 12px; font-weight: 600; font-size: 16px; background: var(--cta-fill); color: var(--primary-ink); border: 0; box-shadow: var(--cta-shadow); margin-bottom: 3px; transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s; }
 .cta:hover { background: var(--cta-fill-hover); }
-.cta:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #b84300, 0 6px 18px -6px rgba(255, 107, 19, 0.5); }
+.cta:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #1d56b8, 0 6px 18px -6px rgba(58, 135, 250, 0.5); }
 .cta:disabled { background: var(--s3); color: var(--dim); box-shadow: none; text-shadow: none; }
 .note { display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--s2); border: 1px solid var(--line); font-size: 13px; color: var(--fg2); line-height: 1.5; }
 .note svg { flex: none; margin-top: 2px; color: var(--accent); }
@@ -309,7 +309,7 @@ tr.me td { background: var(--accent-soft); }
 @keyframes tin { from { transform: translateY(8px); opacity: 0.4; } to { transform: none; opacity: 1; } }
 .modal { position: fixed; inset: 0; z-index: 60; background: rgba(2, 2, 3, 0.78); animation: fade-in 0.2s ease-out; display: grid; place-items: center; padding: 20px; }
 .share { width: min(440px, 100%); border-radius: var(--frame); overflow: hidden; border: 1px solid var(--line2); background: var(--s1); }
-.share-card { padding: 24px; display: grid; gap: 18px; background: radial-gradient(90% 90% at 90% 0%, rgba(255, 107, 19, 0.18), transparent 60%), var(--s2); }
+.share-card { padding: 24px; display: grid; gap: 18px; background: radial-gradient(90% 90% at 90% 0%, rgba(58, 135, 250, 0.18), transparent 60%), var(--s2); }
 .share-card .roi { font-family: var(--font-num); font-size: 52px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: var(--up); }
 .share-card .roi.neg { color: var(--down); }
 .share-actions { display: flex; gap: 8px; padding: 14px 16px; border-top: 1px solid var(--line); justify-content: flex-end; }
@@ -561,11 +561,11 @@ tr.me td { background: var(--accent-soft); }
 
 /* metric cards: small label, big number, warm pill on the right, faint warm top edge */
 .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space); }
-.metric { padding: 16px 18px 18px; display: grid; gap: 10px; background: radial-gradient(120% 70% at 50% -30%, rgba(255, 107, 19, 0.07), transparent 70%), var(--s1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.metric { padding: 16px 18px 18px; display: grid; gap: 10px; background: radial-gradient(120% 70% at 50% -30%, rgba(58, 135, 250, 0.07), transparent 70%), var(--s1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
 .metric-k { font-size: 13px; color: var(--muted); }
 .metric-v { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .metric-v b { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.metric-badge { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; color: #f2a56e; background: rgba(255, 107, 19, 0.08); border: 1px solid rgba(255, 107, 19, 0.3); white-space: nowrap; }
+.metric-badge { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; color: #8fbafc; background: rgba(58, 135, 250, 0.08); border: 1px solid rgba(58, 135, 250, 0.3); white-space: nowrap; }
 @media (max-width: 900px) { .metrics { grid-template-columns: minmax(0, 1fr); } }
 /* leaderboard: your standing */
 .standing { display: grid; gap: 6px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
@@ -605,15 +605,15 @@ tr.me td { background: var(--accent-soft); }
 .book-card { position: relative; isolation: isolate; display: grid; gap: 14px; padding: 16px; border-radius: 14px; background: var(--s2); border: 1px solid var(--line); cursor: pointer; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, box-shadow 0.28s, background 0.2s; }
 /* the dot field grows out of the top-right corner: the mask box scales up from that corner */
 .book-card::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
-  background-image: radial-gradient(circle, rgba(255, 140, 70, 0.28) 0.8px, transparent 1.2px); background-size: 9px 9px; background-position: 4px 4px;
+  background-image: radial-gradient(circle, rgba(106, 166, 251, 0.28) 0.8px, transparent 1.2px); background-size: 9px 9px; background-position: 4px 4px;
   -webkit-mask-image: radial-gradient(farthest-corner at 100% 0%, #000 0%, rgba(0, 0, 0, 0.3) 40%, transparent 65%); mask-image: radial-gradient(farthest-corner at 100% 0%, #000 0%, rgba(0, 0, 0, 0.3) 40%, transparent 65%);
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: 100% 0%; mask-position: 100% 0%; -webkit-mask-size: 8% 8%; mask-size: 8% 8%;
   transition: opacity 0.18s ease, -webkit-mask-size 0.9s cubic-bezier(0.22, 1, 0.36, 1), mask-size 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
-.book-card:hover { transform: translateY(-3px); border-color: var(--accent-line); box-shadow: 0 14px 32px -16px rgba(255, 107, 19, 0.35); }
+.book-card:hover { transform: translateY(-3px); border-color: var(--accent-line); box-shadow: 0 14px 32px -16px rgba(58, 135, 250, 0.35); }
 .book-card:hover::before { opacity: 1; -webkit-mask-size: 80% 72%; mask-size: 80% 72%; }
 @media (prefers-reduced-motion: reduce) { .book-card, .book-card::before { transition: none; } .book-card:hover { transform: none; } }
 /* selected: same surface as the rest, a crisp orange ring, the dot field stays on, the button reads as "in slip" */
-.book-card[data-selected="true"] { border-color: rgba(255, 107, 19, 0.7); box-shadow: 0 14px 32px -18px rgba(255, 107, 19, 0.4); }
+.book-card[data-selected="true"] { border-color: rgba(58, 135, 250, 0.7); box-shadow: 0 14px 32px -18px rgba(58, 135, 250, 0.4); }
 .book-card[data-selected="true"]::before { opacity: 1; -webkit-mask-size: 80% 72%; mask-size: 80% 72%; }
 .book-card[data-selected="true"]:hover { transform: none; }
 .book-card[data-selected="true"] .fade-btn { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
@@ -737,3 +737,24 @@ body:has(.landing) main { padding-bottom: 0; }
 .chart-edges span { background: rgba(10, 10, 12, 0.85); padding: 2px 6px; border-radius: 4px; }
 .chart-edges-up { top: 6px; }
 .chart-edges-down { bottom: 34px; }
+
+/* ---------- Shachi: duels and races ---------- */
+.pair-logos { display: inline-flex; }
+.pair-logos > :last-child { margin-left: -8px; box-shadow: 0 0 0 2px var(--s2); border-radius: 50%; }
+.arena-head .switch-wrap { justify-self: start; }
+.arena-head .asset-menu { min-width: 320px; max-height: 360px; overflow-y: auto; }
+.arena-head { display: grid; gap: 14px; justify-content: stretch; }
+.arena-head h1 { margin: 0; font-size: clamp(20px, 2.2vw, 26px); font-weight: 600; letter-spacing: -0.01em; }
+.arena-chart { height: 400px; }
+.arena-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px 0; }
+.arena-cap { font-size: 13px; color: var(--muted); }
+.arena-sub { margin: -6px 0 0; font-size: 14px; color: var(--muted); }
+.live-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--up); margin-right: 6px; vertical-align: 1px; animation: live-pulse 1.6s ease-in-out infinite; }
+@keyframes live-pulse { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+.arena-tools .seg button { padding: 5px 11px; font-size: 13px; }
+.picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.picks button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 12px; border: 1px solid var(--line2); background: var(--s2); font-weight: 600; }
+.picks button[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--fg); }
+.sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: 1px; }
+@media (max-width: 900px) { .arena-chart { height: 300px; } }

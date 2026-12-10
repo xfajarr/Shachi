@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
       { source: "/api/sim", destination: `${upstream.origin}/api/sim` },
     ];
   },
+  async redirects() {
+    // Shachi replaced Pango's perps screens with Duels and Races.
+    return ["/perps", "/fade", "/demo", "/portfolio", "/leaderboard"].map((source) => ({ source, destination: "/duels", permanent: false }));
+  },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "coin-images.coingecko.com" }],
   },

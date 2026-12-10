@@ -10,13 +10,14 @@ import { Rise, useLandingMotion } from "./motion";
 import { StatGrid } from "./StatGrid";
 import { Steps } from "./Steps";
 import { TerminalPeek } from "./TerminalPeek";
-import { WickDemo } from "./WickDemo";
+import { DuelArt } from "./DuelArt";
+import { RaceArt } from "./RaceArt";
 
-// the wick story in three beats; each lights up when the chart reaches it (see WickDemo phases)
+// the duel in three beats, read top to bottom next to the mini leaderboard
 const BEATS = [
-  { t: "The wick hits", d: "A normal 10x perp is liquidated on the spot, even though price turns right back." },
-  { t: "Pango ignores it", d: "There's no margin to call, so nothing can close your trade early." },
-  { t: "Expiry decides", d: "Only the price at the end of your round counts. The most you can lose is what you put in." },
+  { t: "Two neighbours", d: "JUP sits at #82 on CoinGecko, POL at #81. Their market caps are less than 1% apart." },
+  { t: "You make the call", d: "Back JUP to overtake, or POL to hold. Your stake is the most you can lose." },
+  { t: "CoinGecko settles", d: "When the round ends, CoinGecko market caps decide. The further it moves your way, the more you earn, up to a cap." },
 ];
 
 /** One slow row of coin pills. Pauses under the pointer. */
@@ -51,32 +52,30 @@ function Nav() {
   return (
     <header className={`lp-nav${framed ? " framed" : ""}`}>
       <div className="lp-nav-in">
-        <Link href="/" className="lp-brand">pango</Link>
+        <Link href="/" className="lp-brand">shachi</Link>
         <nav className="lp-links" aria-label="Sections">
           <a href="#how">How it works</a>
-          <a href="#steps">Trade</a>
-          <a href="#fade">Fade</a>
-          <Link href="/leaderboard">Leaderboard</Link>
+          <Link href="/duels">Duels</Link>
+          <Link href="/races">Races</Link>
         </nav>
-        <Link href="/perps" className="lp-btn ghost sm">Launch app</Link>
+        <Link href="/duels" className="lp-btn ghost sm">Launch app</Link>
       </div>
     </header>
   );
 }
 
 function HowItWorks() {
-  const [phase, setPhase] = useState(0);
   return (
     <section id="how" className="lp-how lp-wrap">
       <div className="lp-how-art" data-parallax="0.07">
-        <div data-reveal><WickDemo onPhase={setPhase} /></div>
+        <div data-reveal><DuelArt /></div>
       </div>
       <div className="lp-how-copy" data-parallax="-0.04">
-        <span className="lp-pill" data-reveal>How it works</span>
-        <Rise lines={["Same wick.", "Two outcomes."]} />
+        <span className="lp-pill" data-reveal>How a duel works</span>
+        <Rise lines={["Two coins.", "One leaderboard."]} />
         <ol className="lp-beats" data-reveal>
           {BEATS.map((b, i) => (
-            <li key={b.t} className={phase >= i + 1 ? "on" : ""} aria-current={phase === i + 1 ? "step" : undefined}>
+            <li key={b.t} className="on">
               <span className="n num">{i + 1}</span>
               <div><b>{b.t}</b><p>{b.d}</p></div>
             </li>
@@ -114,15 +113,14 @@ export function Landing() {
         <div className="lp-beam" aria-hidden="true" />
         <div className="lp-hero-dots" aria-hidden="true"><DotGlow origin={[0.5, 0.05]} reach={0.42} strength={0.75} /></div>
         <div className="lp-wrap lp-hero-in">
-          <span className="lp-eyebrow lp-rise" style={{ animationDelay: "0.05s" }}><i />Perps that settle like predictions · Solana devnet</span>
-          <Rise as="h1" className="lp-h1" delay={150} step={90} lines={["No liquidation", { t: "before expiry.", c: "accent" }]} />
+          <span className="lp-eyebrow lp-rise" style={{ animationDelay: "0.05s" }}><i />Trade the CoinGecko leaderboard · Solana devnet</span>
+          <Rise as="h1" className="lp-h1" delay={150} step={90} lines={["Bet on who", { t: "climbs the ranks.", c: "accent" }]} />
           <p className="lp-sub lp-rise" style={{ animationDelay: "0.55s" }}>
-            Long or short SOL, BTC and ETH with up to 50x. Your floor is only checked at expiry, so a wick can&apos;t take you out.
-            Profit is capped at ~3x your stake, and the stake can still go to $0.
+            Pick which coin overtakes the other on the CoinGecko leaderboard. You only risk your stake.
           </p>
           <div className="lp-ctas lp-rise" style={{ animationDelay: "0.68s" }}>
-            <Link href="/perps" className="lp-btn primary">Start trading</Link>
-            <Link href="/demo" className="lp-btn ghost">See the demo</Link>
+            <Link href="/duels" className="lp-btn primary">Start a duel</Link>
+            <Link href="/races" className="lp-btn ghost">Join the race</Link>
           </div>
         </div>
       </section>
@@ -133,8 +131,8 @@ export function Landing() {
       {/* stats on a brick-wall grid */}
       <section id="stats" className="lp-stats lp-wrap">
         <div className="lp-head center" data-parallax="0.06">
-          <Rise lines={["One price decides", "your trade:", { t: "the one at expiry.", c: "dim" }]} />
-          <p data-reveal>Every position is a fully collateralized spread. There&apos;s no margin to call, so nothing can close it before the clock runs out.</p>
+          <Rise lines={["One leaderboard", "decides your trade:", { t: "CoinGecko's.", c: "dim" }]} />
+          <p data-reveal>Market caps move every day, and neighbours on the leaderboard trade places all the time. Every position is fully collateralized, so nothing can close it before your round ends.</p>
         </div>
         <div data-reveal>
           <StatGrid />
@@ -147,42 +145,27 @@ export function Landing() {
       <section id="steps" className="lp-steps">
         <Steps>
           <div className="lp-head center">
-            <Rise lines={["Three choices.", "That's the whole trade."]} />
-            <p data-reveal>Pick a direction, how hard to lean in, and how long to give it. Keep scrolling.</p>
+            <Rise lines={["Three steps.", "That's the whole game."]} />
+            <p data-reveal>Pick a market, make your call, and let CoinGecko settle it. Keep scrolling.</p>
           </div>
         </Steps>
       </section>
 
-      {/* fade */}
-      <section id="fade" className="lp-fade lp-wrap">
+      {/* races */}
+      <section id="races" className="lp-fade lp-wrap">
         <div className="lp-fade-copy" data-parallax="-0.04">
-          <span className="lp-pill" data-reveal>Fade</span>
-          <Rise lines={["Think they're wrong?", "Take the other side."]} />
-          <p data-reveal>Every open trade can be faded peer to peer. You step into the vault&apos;s side at today&apos;s fair price, lock the rest of their upside, and keep their stake if the price ends past your line.</p>
+          <span className="lp-pill" data-reveal>Races</span>
+          <Rise lines={["Four coins.", "One week. One winner."]} />
+          <p data-reveal>The top four coins of a CoinGecko category race for a week. Back the one that grows most. A red week still has a winner.</p>
           <ul className="lp-checks" data-reveal>
-            <li>Priced live, so you never buy a stale trade</li>
-            <li>Take part of a position or all of it</li>
-            <li>Whatever nobody takes stays with the vault</li>
+            <li>The field comes straight from CoinGecko&apos;s category rankings</li>
+            <li>Settled on market caps at Monday 00:00 UTC</li>
+            <li>Your stake is the most you can lose</li>
           </ul>
-          <Link href="/fade" className="lp-btn line" data-reveal>Open Fade →</Link>
+          <Link href="/races" className="lp-btn line" data-reveal>Open Races →</Link>
         </div>
         <div className="lp-fade-art" data-parallax="0.08">
-          <div className="lp-book" data-reveal>
-            <div className="lp-book-h"><span>Trades you can fade</span><span className="dim">Example</span></div>
-            {[
-              { w: "4R7N…53WP", side: "Short", lev: "20x", a: "SOL", line: "Above $57.20", win: "$154.61" },
-              { w: "YHtM…w94u", side: "Long", lev: "15x", a: "SOL", line: "Below $55.84", win: "$1,193.84" },
-              { w: "wHj9…ktz1", side: "Long", lev: "2x", a: "BTC", line: "Below $44,415", win: "$418.68" },
-            ].map((r, i) => (
-              <div className="lp-book-row" key={r.w} style={{ transitionDelay: `${0.1 + i * 0.08}s` }}>
-                <span className="num who">{r.w}</span>
-                <span className={`chip ${r.side === "Long" ? "up" : "down"}`}>{r.side} {r.a} {r.lev}</span>
-                <span className="num line">{r.line}</span>
-                <span className="num win">{r.win}</span>
-                <span className="fbtn">Fade</span>
-              </div>
-            ))}
-          </div>
+          <div data-reveal><RaceArt /></div>
         </div>
       </section>
 
@@ -194,43 +177,37 @@ export function Landing() {
       {/* footer: giant faint wordmark, one rounded card sitting over its lower half */}
       <footer className="lp-foot">
         <div className="lp-foot-word" aria-hidden="true">
-          <span data-parallax="0.1" data-parallax-always>pango</span>
+          <span data-parallax="0.1" data-parallax-always>shachi</span>
         </div>
         <div className="lp-foot-card">
           <div className="lp-foot-top">
             <div className="lp-foot-lead">
-              <Link href="/" className="lp-brand">pango</Link>
-              <h2>Trade the move, not the wick.</h2>
-              <p>Leverage on SOL, BTC and ETH that can&apos;t be liquidated before expiry. Your floor is only checked at expiry: end below it and the stake is worth $0. Profit is capped at ~3x.</p>
+              <Link href="/" className="lp-brand">shachi</Link>
+              <h2>Trade the leaderboard.</h2>
+              <p>Duels and races on the CoinGecko leaderboard, settled on Solana. No liquidation before your round ends: the most you can lose is your stake, and profit is capped at ~3x. Data by CoinGecko.</p>
               <div className="lp-foot-cta">
-                <Link href="/perps" className="lp-btn primary">Start trading</Link>
-                <Link href="/demo" className="lp-btn ghost">See the demo</Link>
+                <Link href="/duels" className="lp-btn primary">Start a duel</Link>
+                <Link href="/races" className="lp-btn ghost">Join the race</Link>
                 <span className="lp-status"><i />Live on devnet</span>
               </div>
             </div>
             <nav className="lp-foot-cols" aria-label="Footer">
               <div>
                 <h4>Trade</h4>
-                <Link href="/perps">Perps</Link>
-                <Link href="/fade">Fade</Link>
-                <Link href="/demo">Demo</Link>
-              </div>
-              <div>
-                <h4>Track</h4>
-                <Link href="/leaderboard">Leaderboard</Link>
-                <Link href="/portfolio">Portfolio</Link>
+                <Link href="/duels">Duels</Link>
+                <Link href="/races">Races</Link>
               </div>
               <div>
                 <h4>Learn</h4>
                 <a href="#how">How it works</a>
-                <a href="#steps">A trade in three steps</a>
-                <a href="#fade">Fading a trade</a>
+                <a href="#steps">Three steps</a>
+                <a href="#races">How races work</a>
               </div>
             </nav>
           </div>
           <div className="lp-foot-bar">
             <span className="legal">
-              <span className="num">© 2026 Pango</span>
+              <span className="num">© 2026 Shachi</span>
               <span>Devnet beta with paper balances. Nothing here is financial advice.</span>
             </span>
             <a href="#top">Back to top ↑</a>

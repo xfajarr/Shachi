@@ -8,15 +8,15 @@ interface Stat {
 }
 
 const STATS: Stat[] = [
-  { node: <CountUp from={2} to={50} suffix={<em>x</em>} />, label: "Max leverage, on 15m rounds" },
-  { node: <CountUp from={9} to={0} ms={1100} />, label: "Wick closeouts. The stake can still go to $0" },
+  { node: <CountUp to={44} />, label: "Times JUP and POL swapped places in the 30 days to 10 Dec" },
+  { node: <CountUp to={50} suffix={<em>+</em>} />, label: "Top-100 neighbours within 5% of each other, same snapshot" },
   { node: <CountUp to={100} suffix={<em>%</em>} />, label: "Collateralized. No margin calls" },
-  { node: <CountUp to={3} prefix="~" suffix={<em>x</em>} />, label: "Max profit on your collateral" },
-  { node: <CountUp from={5} to={1} ms={1000} />, label: "Price check per trade, at expiry" },
-  { node: <CountUp to={0.4} decimals={1} suffix={<em>%</em>} />, label: "Fee to open. No funding payments" },
-  { node: <CountUp to={10} prefix="$" />, label: "Minimum to open a trade" },
-  { node: <CountUp from={60} to={15} suffix={<em>m</em>} ms={1200} />, label: "Shortest round. Longest is a day" },
-  { node: <CountUp to={2} />, label: "Markets today: SOL and BTC" },
+  { node: <CountUp to={3} prefix="~" suffix={<em>x</em>} />, label: "Max profit on your stake" },
+  { node: <CountUp from={9} to={0} ms={1100} />, label: "Liquidations before your round ends" },
+  { node: <CountUp to={3} />, label: "Hourly CoinGecko snapshots to confirm a move" },
+  { node: <CountUp to={4} />, label: "Coins in each weekly race" },
+  { node: <CountUp to={10} suffix={<em>x</em>} />, label: "Max leverage, suggested per market" },
+  { node: <CountUp to={1} />, label: "Source of truth: the CoinGecko leaderboard" },
 ];
 
 // Brick wall on a 12-column grid: each row breaks at different columns, like the mortar lines of

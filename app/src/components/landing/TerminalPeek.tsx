@@ -42,8 +42,8 @@ export function TerminalPeek() {
   return (
     <section className="lp-term" ref={root} aria-label="The trading terminal">
       <div className="lp-term-pin">
-        <Link href="/perps" className="lp-term-frame" aria-label="Open the trading terminal">
-          <iframe src="/perps" title="Pango trading terminal preview" tabIndex={-1} aria-hidden="true" />
+        <Link href="/duels" className="lp-term-frame" aria-label="Open the trading terminal">
+          <iframe src="/duels" title="Shachi trading terminal preview" tabIndex={-1} aria-hidden="true" />
           {/* a lit segment that travels round the frame's edge, plus its soft halo */}
           <span className="lp-term-beam soft" aria-hidden="true" />
           <span className="lp-term-beam" aria-hidden="true" />
