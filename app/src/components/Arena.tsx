@@ -5,7 +5,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Liveline } from "liveline";
 import { DotGlow } from "./DotGlow";
-import { DuelPicker } from "./DuelPicker";
 import { LeverageSlider } from "./LeverageSlider";
 import { Slide } from "./Slide";
 import { TokenLogo } from "./TokenLogo";
@@ -163,13 +162,29 @@ export function Arena({ kind }: { kind: "duel" | "race" }) {
 
   return (
     <div className="page">
+      {kind === "duel" && duels && duels.length > 0 && (
+        <div className="duel-grid" role="group" aria-label="Duels">
+          {duels.map((d, i) => {
+            const gap = 1 - d.ratio;
+            return (
+              <button key={d.id} type="button" className="duel-card" aria-pressed={i === sel} onClick={() => { setSel(i); setLev(null); }}>
+                <span className="dc-top">
+                  <span className="pair-logos"><TokenLogo src={d.challenger.image} size={26} alt="" /><TokenLogo src={d.leader.image} size={26} alt="" /></span>
+                  <b>{d.challenger.symbol} <span className="muted">vs</span> {d.leader.symbol}</b>
+                </span>
+                <span className="dc-meter" aria-hidden="true"><i style={{ width: `${Math.max(4, (1 - gap / 0.05) * 100)}%` }} /></span>
+                <span className="dc-sub"><span>#{d.challenger.rank} chasing #{d.leader.rank}</span><span className="num">{(gap * 100).toFixed(2)}% behind</span></span>
+              </button>
+            );
+          })}
+        </div>
+      )}
       <div className="perps">
         <div className="col">
           <div className="frame">
             <div className="fh arena-head">
-              {kind === "duel" && duel && duels && (
+              {kind === "duel" && duel && (
                 <>
-                  <DuelPicker duels={duels} value={sel} onChange={(i) => { setSel(i); setLev(null); }} />
                   <h1>Will {duel.challenger.symbol} overtake {duel.leader.symbol}?</h1>
                   <div className="mkt-stats">
                     <div className="stat"><span>{duel.challenger.symbol} market cap · #{duel.challenger.rank}</span><span>{compact(liveCap(duel.challenger))}</span></div>
