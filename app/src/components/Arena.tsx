@@ -13,7 +13,7 @@ import { useToast } from "./Toasts";
 import { currentValue, getJson, hourlyVol, openBet, raceIndex, raceIndexSeries, ROUNDS, suggestedLev, type Duel, type Live, type Race, type RoundId, type Series } from "@/lib/board";
 import { payoutAt, quote, type Side } from "@/lib/pricing";
 import { countdown, signedUsd, usd } from "@/lib/format";
-import { useAutoSettle, useBets } from "@/lib/useBets";
+import { useAutoSettle, useBetCaps, useBets } from "@/lib/useBets";
 
 const RACE_COLORS = ["#3a87fa", "#f5b94a", "#34d399", "#f472b6"];
 const QUICK = [25, 100, 250, 500];
@@ -126,7 +126,8 @@ export function Arena({ kind }: { kind: "duel" | "race" }) {
   const effSide: Side = kind === "race" ? "long" : side;
   const q = under && stake > 0 ? quote(effSide, under.S, L, days, stake, under.vol) : null;
 
-  useAutoSettle(bets, settle, duels, race, now);
+  const caps = useBetCaps(bets);
+  useAutoSettle(bets, settle, duels, race, now, caps);
 
   const pickName = kind === "duel" ? duel?.challenger.symbol : race?.field[sel]?.symbol;
   const open = () => {
@@ -255,7 +256,7 @@ export function Arena({ kind }: { kind: "duel" | "race" }) {
                   <thead><tr><th>Market</th><th>Call</th><th className="r">Stake</th><th className="r">Gap at entry</th><th className="r">Gap now</th><th className="r">P&amp;L</th><th className="r">Settles</th></tr></thead>
                   <tbody>
                     {mine.map((b) => {
-                      const cur = b.settled?.value ?? currentValue(b, duels, race);
+                      const cur = b.settled?.value ?? currentValue(b, duels, race, caps);
                       const pay = b.settled?.payout ?? (cur != null ? payoutAt(b.side, b.q, b.floor, b.cap, cur) : null);
                       return (
                         <tr key={b.id}>

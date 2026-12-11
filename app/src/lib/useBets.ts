@@ -41,11 +41,11 @@ export function useBets() {
 const pending = new Set<string>();
 
 /** Settle due bets from the latest CoinGecko data this screen has loaded. */
-export function useAutoSettle(bets: Bet[], settle: (id: string, v: number) => void, duels: Duel[] | null, race: Race | null, now: number) {
+export function useAutoSettle(bets: Bet[], settle: (id: string, v: number) => void, duels: Duel[] | null, race: Race | null, now: number, caps: Record<string, number> = {}) {
   useEffect(() => {
     for (const b of bets) {
       if (b.settled || b.expiresAt > now) continue;
-      const v = currentValue(b, duels, race);
+      const v = currentValue(b, duels, race, caps);
       if (v != null) settle(b.id, v);
       // the pair left the top-100 neighbour list: settle on its latest CoinGecko ratio instead
       else if (b.kind === "duel" && duels && !pending.has(b.id)) {
@@ -53,5 +53,30 @@ export function useAutoSettle(bets: Bet[], settle: (id: string, v: number) => vo
         getJson<Series>(`/api/board?pair=${b.market}`).then((s) => { if (s.v.length) settle(b.id, s.v[s.v.length - 1]); }).catch(() => pending.delete(b.id));
       }
     }
-  }, [now, bets, duels, race, settle]);
+  }, [now, bets, duels, race, settle, caps]);
+}
+
+/**
+ * Latest CoinGecko market caps for every coin in an open duel bet, so a position keeps its live value
+ * after its pair drops out of the neighbour list. Polls /api/board?live (15s server cache) every 30s.
+ */
+export function useBetCaps(bets: Bet[]) {
+  const ids = [...new Set(bets.filter((b) => b.kind === "duel" && !b.settled).flatMap((b) => b.market.split("--")))].sort().join(",");
+  const [caps, setCaps] = useState<Record<string, number>>({});
+  useEffect(() => {
+    if (!ids) return;
+    let on = true;
+    const list = ids.split(",");
+    const load = () => {
+      for (let i = 0; i < list.length; i += 8) {
+        getJson<{ caps: Record<string, number> }>(`/api/board?live=${list.slice(i, i + 8).join(",")}`)
+          .then((r) => { if (on) setCaps((c) => ({ ...c, ...r.caps })); })
+          .catch(() => {});
+      }
+    };
+    load();
+    const id = setInterval(load, 30e3);
+    return () => { on = false; clearInterval(id); };
+  }, [ids]);
+  return caps;
 }

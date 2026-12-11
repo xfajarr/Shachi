@@ -65,9 +65,16 @@ export function openBet(p: Omit<Bet, "id" | "floor" | "cap" | "q" | "openedAt" |
 
 export const settleBet = (b: Bet, value: number): Bet => ({ ...b, settled: { at: Date.now(), value, payout: payoutAt(b.side, b.q, b.floor, b.cap, value) } });
 
-/** The bet's underlying right now: duel ratio from the live duel list, or the pick's race index. */
-export function currentValue(b: Bet, duels: Duel[] | null, race: Race | null): number | null {
-  if (b.kind === "duel") return duels?.find((d) => d.id === b.market)?.ratio ?? null;
+/**
+ * The bet's underlying right now. Duels: challenger cap / leader cap from `caps` (latest CoinGecko market caps
+ * of the bet's own two coins), else from the live duel list. Races: the pick's race index.
+ */
+export function currentValue(b: Bet, duels: Duel[] | null, race: Race | null, caps: Record<string, number> = {}): number | null {
+  if (b.kind === "duel") {
+    const [a, l] = b.market.split("--");
+    if (caps[a] && caps[l]) return caps[a] / caps[l];
+    return duels?.find((d) => d.id === b.market)?.ratio ?? null;
+  }
   if (!race || race.category !== b.market) return null;
   const i = race.field.findIndex((c) => c.id === b.pick);
   return i < 0 ? null : raceIndex(race)[i];

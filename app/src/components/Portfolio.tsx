@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { currentValue, getJson, type Bet, type Duel, type Race } from "@/lib/board";
 import { payoutAt } from "@/lib/pricing";
 import { countdown, signedUsd, usd } from "@/lib/format";
-import { useAutoSettle, useBets } from "@/lib/useBets";
+import { useAutoSettle, useBetCaps, useBets } from "@/lib/useBets";
 import { CoinGeckoBadge } from "./CoinGeckoBadge";
 
 const gapPct = (x: number) => `${x >= 1 ? "+" : ""}${((x - 1) * 100).toFixed(2)}%`;
@@ -36,12 +36,13 @@ export function Portfolio() {
     const refresh = setInterval(load, 120e3);
     return () => { clearInterval(tick); clearInterval(refresh); };
   }, []);
-  useAutoSettle(bets, settle, duels, race, now);
+  const caps = useBetCaps(bets);
+  useAutoSettle(bets, settle, duels, race, now, caps);
 
   const open = bets.filter((b) => !b.settled);
   const done = bets.filter((b) => b.settled);
   const valueOf = (b: Bet) => {
-    const v = currentValue(b, duels, race);
+    const v = currentValue(b, duels, race, caps);
     return v == null ? null : payoutAt(b.side, b.q, b.floor, b.cap, v);
   };
   const inPlay = open.reduce((a, b) => a + b.stake, 0);
@@ -90,7 +91,7 @@ export function Portfolio() {
                   <thead><tr><th>Market</th><th>Your call</th><th className="r">Stake</th><th className="r">Entry</th><th className="r">Now</th><th className="r">P&amp;L</th><th className="r">Settles in</th></tr></thead>
                   <tbody>
                     {open.map((b) => {
-                      const v = currentValue(b, duels, race);
+                      const v = currentValue(b, duels, race, caps);
                       const pay = valueOf(b);
                       return (
                         <tr key={b.id}>
