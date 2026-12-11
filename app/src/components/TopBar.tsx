@@ -22,11 +22,13 @@ import { WalletBalances } from "./WalletBalances";
 const TAB_ICONS: Record<string, React.ReactNode> = {
   "/duels": <><path d="M4 7h11l-3-3" /><path d="M16 13H5l3 3" /></>,
   "/races": <path d="M3 14l4-5 3 3 5-7M12 5h3v3" />,
+  "/portfolio": <><rect x="3" y="5" width="14" height="11" rx="2.5" /><path d="M13 10.5h4M3 8h14" /></>,
 };
 
 const NAV = [
   { href: "/duels", label: "Duels" },
   { href: "/races", label: "Races" },
+  { href: "/portfolio", label: "Portfolio" },
 ];
 
 /** Price with sensible precision for anything from BTC to BONK. */

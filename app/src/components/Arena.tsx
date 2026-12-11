@@ -4,19 +4,19 @@
 // its chart, and a Pango-style ticket (capped payout, no liquidation before the round ends).
 import { useEffect, useMemo, useState } from "react";
 import { Liveline } from "liveline";
+import { CoinGeckoBadge } from "./CoinGeckoBadge";
 import { DotGlow } from "./DotGlow";
 import { LeverageSlider } from "./LeverageSlider";
 import { Slide } from "./Slide";
 import { TokenLogo } from "./TokenLogo";
 import { useToast } from "./Toasts";
-import { hourlyVol, openBet, raceIndex, raceIndexSeries, ROUNDS, suggestedLev, type Bet, type Duel, type Live, type Race, type RoundId, type Series } from "@/lib/board";
+import { currentValue, getJson, hourlyVol, openBet, raceIndex, raceIndexSeries, ROUNDS, suggestedLev, type Duel, type Live, type Race, type RoundId, type Series } from "@/lib/board";
 import { payoutAt, quote, type Side } from "@/lib/pricing";
 import { countdown, signedUsd, usd } from "@/lib/format";
-import { useBets } from "@/lib/useBets";
+import { useAutoSettle, useBets } from "@/lib/useBets";
 
 const RACE_COLORS = ["#3a87fa", "#f5b94a", "#34d399", "#f472b6"];
 const QUICK = [25, 100, 250, 500];
-const pending = new Set<string>();
 const DAY = 86400;
 const LIVE = { label: "Live", secs: 3600 };
 const WINDOWS = { duel: [LIVE, { label: "1D", secs: DAY }, { label: "7D", secs: 7 * DAY }, { label: "30D", secs: 30 * DAY }], race: [LIVE, { label: "1D", secs: DAY }] };
@@ -24,12 +24,6 @@ const gapPct = (x: number, d = 2) => `${x >= 1 ? "+" : ""}${((x - 1) * 100).toFi
 const compact = (n: number) => "$" + new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 3 }).format(n);
 const pctOf = (x: number, d = 2) => `${x >= 0 ? "+" : ""}${(x * 100).toFixed(d)}%`;
 
-async function getJson<T>(url: string): Promise<T> {
-  const r = await fetch(url);
-  const j = await r.json();
-  if (!r.ok) throw new Error(j.error ?? r.statusText);
-  return j as T;
-}
 
 export function Arena({ kind }: { kind: "duel" | "race" }) {
   const toast = useToast();
@@ -132,27 +126,15 @@ export function Arena({ kind }: { kind: "duel" | "race" }) {
   const effSide: Side = kind === "race" ? "long" : side;
   const q = under && stake > 0 ? quote(effSide, under.S, L, days, stake, under.vol) : null;
 
-  // settle this screen's due bets from the latest CoinGecko snapshot
-  useEffect(() => {
-    for (const b of bets) {
-      if (b.kind !== kind || b.settled || b.expiresAt > now) continue;
-      const v = currentValue(b, duels, race);
-      if (v != null) settle(b.id, v);
-      // the pair left the top-100 neighbour list: settle on its latest hourly CoinGecko ratio instead
-      else if (b.kind === "duel" && duels && !pending.has(b.id)) {
-        pending.add(b.id);
-        getJson<Series>(`/api/board?pair=${b.market}`).then((s) => { if (s.v.length) settle(b.id, s.v[s.v.length - 1]); }).catch(() => pending.delete(b.id));
-      }
-    }
-  }, [now, bets, kind, duels, race, settle]);
+  useAutoSettle(bets, settle, duels, race, now);
 
   const pickName = kind === "duel" ? duel?.challenger.symbol : race?.field[sel]?.symbol;
   const open = () => {
     if (!under || !q || !pickName) return;
     if (stake > balance) { toast("Not enough paper balance", `You have ${usd(balance)}.`, "down"); return; }
-    const title = kind === "duel" ? `${duel!.challenger.symbol} vs ${duel!.leader.symbol}` : `${pickName} · ${race!.category} race`;
+    const title = kind === "duel" ? `${duel!.challenger.symbol} vs ${duel!.leader.symbol}` : `${pickName} in the ${race!.category} race`;
     place(openBet({ kind, market: kind === "duel" ? duel!.id : race!.category, pick: kind === "duel" ? duel!.challenger.id : race!.field[sel].id, title, side: effSide, lev: L, stake, entry: under.S, days, vol: under.vol }));
-    toast("Position opened", `${title} · ${L}x · ${usd(stake)}`);
+    toast("Position opened", `${title}, ${L}x, ${usd(stake)}`);
   };
 
   const mine = bets.filter((b) => b.kind === kind);
@@ -201,7 +183,7 @@ export function Arena({ kind }: { kind: "duel" | "race" }) {
                       <div className="vs">
                         <div className="vs-side">
                           <TokenLogo src={duel.challenger.image} size={36} alt="" />
-                          <span><b>{duel.challenger.symbol}</b><small>#{duel.challenger.rank} · {compact(liveCap(duel.challenger))}</small></span>
+                          <span><b>{duel.challenger.symbol}</b><small>#{duel.challenger.rank}<i className="sep" />{compact(liveCap(duel.challenger))}</small></span>
                         </div>
                         <div className="vs-mid">
                           <span className={`vs-gap ${ahead ? "up" : "down"}`}>{duel.challenger.symbol} {Math.abs(g * 100).toFixed(2)}% {ahead ? "ahead" : "behind"}</span>
@@ -209,7 +191,7 @@ export function Arena({ kind }: { kind: "duel" | "race" }) {
                           <small>Passed each other {series ? `${crossings(series.v)}×` : "…"} in 30 days</small>
                         </div>
                         <div className="vs-side r">
-                          <span><b>{duel.leader.symbol}</b><small>#{duel.leader.rank} · {compact(liveCap(duel.leader))}</small></span>
+                          <span><b>{duel.leader.symbol}</b><small>#{duel.leader.rank}<i className="sep" />{compact(liveCap(duel.leader))}</small></span>
                           <TokenLogo src={duel.leader.image} size={36} alt="" />
                         </div>
                       </div>
@@ -227,7 +209,7 @@ export function Arena({ kind }: { kind: "duel" | "race" }) {
               {err && <h1 className="down">CoinGecko unavailable</h1>}
             </div>
             <div className="chart-tools arena-tools">
-              <span className="arena-cap">{kind === "race" ? "Market cap change since Monday" : duel ? <>Market cap gap · above 0% means {duel.challenger.symbol} is bigger</> : null}</span>
+              <span className="arena-cap">{kind === "race" ? "Market cap change since Monday" : duel ? <>Market cap gap (above 0% means {duel.challenger.symbol} is bigger)</> : null}</span>
               <Slide className="seg">
                 {windows.map((w) => <button key={w.label} type="button" aria-pressed={winLabel === w.label} onClick={() => setWinLabel(w.label)}>{w.label === "Live" && <i className="live-dot" />}{w.label}</button>)}
               </Slide>
@@ -278,7 +260,7 @@ export function Arena({ kind }: { kind: "duel" | "race" }) {
                       return (
                         <tr key={b.id}>
                           <td><b>{b.title}</b></td>
-                          <td>{b.kind === "race" ? "Beats the field" : b.side === "long" ? "Overtakes" : "Holds"} · {b.lev}x</td>
+                          <td>{b.kind === "race" ? "Beats the field" : b.side === "long" ? "Overtakes" : "Holds"} <span className="muted">{b.lev}x</span></td>
                           <td className="r num">{usd(b.stake)}</td>
                           <td className="r num">{gapPct(b.entry)}</td>
                           <td className="r num">{cur != null ? gapPct(cur) : "…"}</td>
@@ -351,7 +333,7 @@ export function Arena({ kind }: { kind: "duel" | "race" }) {
             <button className="cta" type="button" disabled={!q || stake <= 0} onClick={open}>
               {!under ? "Loading market…" : stake <= 0 ? "Enter an amount" : kind === "duel" ? `Bet ${sideLabel(effSide)}` : `Back ${pickName}`}
             </button>
-            <small className="muted">Paper mode · Data by CoinGecko</small>
+            <CoinGeckoBadge />
           </div>
         </aside>
       </div>
@@ -370,11 +352,4 @@ function crossings(v: number[]) {
 function standings(r: Race) {
   const idx = raceIndex(r);
   return r.field.map((_, i) => ({ i, idx: idx[i], growth: r.lines[i][r.lines[i].length - 1] ?? 1 })).sort((a, b) => b.idx - a.idx);
-}
-
-function currentValue(b: Bet, duels: Duel[] | null, race: Race | null): number | null {
-  if (b.kind === "duel") return duels?.find((d) => d.id === b.market)?.ratio ?? null;
-  if (!race || race.category !== b.market) return null;
-  const i = race.field.findIndex((c) => c.id === b.pick);
-  return i < 0 ? null : raceIndex(race)[i];
 }

@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // Shachi replaced Pango's perps screens with Duels and Races.
-    return ["/perps", "/fade", "/demo", "/portfolio", "/leaderboard"].map((source) => ({ source, destination: "/duels", permanent: false }));
+    return ["/perps", "/fade", "/demo", "/leaderboard"].map((source) => ({ source, destination: "/duels", permanent: false }));
   },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "coin-images.coingecko.com" }],

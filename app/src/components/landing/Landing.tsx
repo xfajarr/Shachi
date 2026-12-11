@@ -11,6 +11,7 @@ import { StatGrid } from "./StatGrid";
 import { Steps } from "./Steps";
 import { TerminalPeek } from "./TerminalPeek";
 import { DuelArt } from "./DuelArt";
+import { CoinGeckoBadge } from "../CoinGeckoBadge";
 import { RaceArt } from "./RaceArt";
 
 // the duel in three beats, read top to bottom next to the mini leaderboard
@@ -113,7 +114,7 @@ export function Landing() {
         <div className="lp-beam" aria-hidden="true" />
         <div className="lp-hero-dots" aria-hidden="true"><DotGlow origin={[0.5, 0.05]} reach={0.42} strength={0.75} /></div>
         <div className="lp-wrap lp-hero-in">
-          <span className="lp-eyebrow lp-rise" style={{ animationDelay: "0.05s" }}><i />Trade the CoinGecko leaderboard · Solana devnet</span>
+          <span className="lp-eyebrow lp-rise" style={{ animationDelay: "0.05s" }}><i />Trade the CoinGecko leaderboard on Solana</span>
           <Rise as="h1" className="lp-h1" delay={150} step={90} lines={["Bet on who", { t: "climbs the ranks.", c: "accent" }]} />
           <p className="lp-sub lp-rise" style={{ animationDelay: "0.55s" }}>
             Pick which coin overtakes the other on the CoinGecko leaderboard. You only risk your stake.
@@ -184,7 +185,8 @@ export function Landing() {
             <div className="lp-foot-lead">
               <Link href="/" className="lp-brand">shachi</Link>
               <h2>Trade the leaderboard.</h2>
-              <p>Duels and races on the CoinGecko leaderboard, settled on Solana. No liquidation before your round ends: the most you can lose is your stake, and profit is capped at ~3x. Data by CoinGecko.</p>
+              <p>Duels and races on the CoinGecko leaderboard, settled on Solana. No liquidation before your round ends: the most you can lose is your stake, and profit is capped at ~3x.</p>
+              <CoinGeckoBadge className="lp-cg" />
               <div className="lp-foot-cta">
                 <Link href="/duels" className="lp-btn primary">Start a duel</Link>
                 <Link href="/races" className="lp-btn ghost">Join the race</Link>

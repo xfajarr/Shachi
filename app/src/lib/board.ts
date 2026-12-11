@@ -64,3 +64,18 @@ export function openBet(p: Omit<Bet, "id" | "floor" | "cap" | "q" | "openedAt" |
 }
 
 export const settleBet = (b: Bet, value: number): Bet => ({ ...b, settled: { at: Date.now(), value, payout: payoutAt(b.side, b.q, b.floor, b.cap, value) } });
+
+/** The bet's underlying right now: duel ratio from the live duel list, or the pick's race index. */
+export function currentValue(b: Bet, duels: Duel[] | null, race: Race | null): number | null {
+  if (b.kind === "duel") return duels?.find((d) => d.id === b.market)?.ratio ?? null;
+  if (!race || race.category !== b.market) return null;
+  const i = race.field.findIndex((c) => c.id === b.pick);
+  return i < 0 ? null : raceIndex(race)[i];
+}
+
+export async function getJson<T>(url: string): Promise<T> {
+  const r = await fetch(url);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error ?? r.statusText);
+  return j as T;
+}

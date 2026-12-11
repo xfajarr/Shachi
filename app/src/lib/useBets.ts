@@ -2,7 +2,7 @@
 
 // ponytail: paper bets in localStorage until the CoinGecko oracle market ships on-chain; same Bet shape then.
 import { useCallback, useEffect, useState } from "react";
-import { settleBet, type Bet } from "./board";
+import { currentValue, getJson, settleBet, type Bet, type Duel, type Race, type Series } from "./board";
 
 const KEY = "shachi:bets:v1";
 const START = 1000;
@@ -36,4 +36,22 @@ export function useBets() {
   }), [save]);
   const reset = useCallback(() => save(() => ({ balance: START, bets: [] })), [save]);
   return { ...book, place, settle, reset };
+}
+
+const pending = new Set<string>();
+
+/** Settle due bets from the latest CoinGecko data this screen has loaded. */
+export function useAutoSettle(bets: Bet[], settle: (id: string, v: number) => void, duels: Duel[] | null, race: Race | null, now: number) {
+  useEffect(() => {
+    for (const b of bets) {
+      if (b.settled || b.expiresAt > now) continue;
+      const v = currentValue(b, duels, race);
+      if (v != null) settle(b.id, v);
+      // the pair left the top-100 neighbour list: settle on its latest CoinGecko ratio instead
+      else if (b.kind === "duel" && duels && !pending.has(b.id)) {
+        pending.add(b.id);
+        getJson<Series>(`/api/board?pair=${b.market}`).then((s) => { if (s.v.length) settle(b.id, s.v[s.v.length - 1]); }).catch(() => pending.delete(b.id));
+      }
+    }
+  }, [now, bets, duels, race, settle]);
 }
