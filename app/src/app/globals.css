@@ -754,6 +754,7 @@ body:has(.landing) main { padding-bottom: 0; }
 .ml-name b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ml-name small { font-size: 12px; color: var(--dim); }
 .ml-gap { font-size: 13px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--s3); color: var(--fg2); }
+.ml-mine { margin-left: 8px; font-style: normal; font-size: 11px; font-weight: 600; color: var(--accent); }
 .ml-rank { font-size: 12px; color: var(--dim); text-align: center; }
 .ml-foot { margin: 6px 10px 4px; font-size: 12px; color: var(--dim); line-height: 1.4; }
 .vs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; gap: 16px; }
@@ -804,11 +805,12 @@ body:has(.landing) main { padding-bottom: 0; }
 .pf-mk { display: inline-flex; align-items: center; gap: 10px; }
 .pf-empty { padding: 56px 20px; }
 .pf-ctas { display: flex; gap: 8px; margin-top: 8px; }
-.pf-note { margin: 0 4px 16px; }
+.pf-note { display: flex; justify-content: center; margin: 4px 0 16px; }
 @media (max-width: 900px) { .pf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* CoinGecko attribution */
 .cg-badge { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); text-decoration: none; }
 .cg-badge:hover { color: var(--fg2); }
 .cg-badge img { display: block; }
+.cg-badge.center { justify-self: center; }
 .sep { display: inline-block; width: 10px; }

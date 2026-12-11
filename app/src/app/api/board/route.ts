@@ -3,7 +3,7 @@ import { duelSeries, getDuels, getRace, liveCaps } from "@/lib/server/board";
 
 export const dynamic = "force-dynamic";
 
-// GET /api/board?kind=duels | ?kind=race | ?pair=<challenger>--<leader> | ?live=<id>,<id>
+// GET /api/board?keep=<duel id>,… (duels; keep = pairs with open positions) | ?kind=race | ?pair=<challenger>--<leader> | ?live=<id>,<id>
 export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams;
   try {
@@ -16,7 +16,8 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(await duelSeries(a, b));
     }
     if (q.get("kind") === "race") return NextResponse.json(await getRace());
-    return NextResponse.json({ duels: await getDuels() });
+    const keep = (q.get("keep") ?? "").split(",").filter(Boolean).slice(0, 20);
+    return NextResponse.json({ duels: await getDuels(keep) });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 502 });
   }

@@ -40,6 +40,9 @@ export function useBets() {
 
 const pending = new Set<string>();
 
+/** Duel ids with open positions, for /api/board?keep so those markets never drop off the list. */
+export const openDuelIds = (bets: Bet[]) => [...new Set(bets.filter((b) => b.kind === "duel" && !b.settled).map((b) => b.market))].sort().join(",");
+
 /** Settle due bets from the latest CoinGecko data this screen has loaded. */
 export function useAutoSettle(bets: Bet[], settle: (id: string, v: number) => void, duels: Duel[] | null, race: Race | null, now: number, caps: Record<string, number> = {}) {
   useEffect(() => {

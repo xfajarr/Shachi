@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { currentValue, getJson, type Bet, type Duel, type Race } from "@/lib/board";
 import { payoutAt } from "@/lib/pricing";
 import { countdown, signedUsd, usd } from "@/lib/format";
-import { useAutoSettle, useBetCaps, useBets } from "@/lib/useBets";
+import { openDuelIds, useAutoSettle, useBetCaps, useBets } from "@/lib/useBets";
 import { CoinGeckoBadge } from "./CoinGeckoBadge";
 
 const gapPct = (x: number) => `${x >= 1 ? "+" : ""}${((x - 1) * 100).toFixed(2)}%`;
@@ -26,16 +26,17 @@ export function Portfolio() {
   const [race, setRace] = useState<Race | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
+  const keep = openDuelIds(bets);
   useEffect(() => {
     const tick = setInterval(() => setNow(Date.now()), 1000);
     const load = () => {
-      getJson<{ duels: Duel[] }>("/api/board").then((r) => setDuels(r.duels)).catch(() => {});
+      getJson<{ duels: Duel[] }>(`/api/board${keep ? `?keep=${keep}` : ""}`).then((r) => setDuels(r.duels)).catch(() => {});
       getJson<Race>("/api/board?kind=race").then(setRace).catch(() => {});
     };
     load();
     const refresh = setInterval(load, 120e3);
     return () => { clearInterval(tick); clearInterval(refresh); };
-  }, []);
+  }, [keep]);
   const caps = useBetCaps(bets);
   useAutoSettle(bets, settle, duels, race, now, caps);
 

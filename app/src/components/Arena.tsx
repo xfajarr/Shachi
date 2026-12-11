@@ -13,7 +13,7 @@ import { useToast } from "./Toasts";
 import { currentValue, getJson, hourlyVol, openBet, raceIndex, raceIndexSeries, ROUNDS, suggestedLev, type Duel, type Live, type Race, type RoundId, type Series } from "@/lib/board";
 import { payoutAt, quote, type Side } from "@/lib/pricing";
 import { countdown, signedUsd, usd } from "@/lib/format";
-import { useAutoSettle, useBetCaps, useBets } from "@/lib/useBets";
+import { openDuelIds, useAutoSettle, useBetCaps, useBets } from "@/lib/useBets";
 
 const RACE_COLORS = ["#3a87fa", "#f5b94a", "#34d399", "#f472b6"];
 const QUICK = [25, 100, 250, 500];
@@ -44,19 +44,22 @@ export function Arena({ kind }: { kind: "duel" | "race" }) {
     return () => clearInterval(id);
   }, []);
 
+  const keep = openDuelIds(bets);
   useEffect(() => {
     let live = true;
     const load = () =>
       (kind === "duel"
-        ? getJson<{ duels: Duel[] }>("/api/board").then((r) => { if (live) setDuels(r.duels); })
+        ? getJson<{ duels: Duel[] }>(`/api/board${keep ? `?keep=${keep}` : ""}`).then((r) => { if (live) setDuels(r.duels); })
         : getJson<Race>("/api/board?kind=race").then((r) => { if (live) setRace(r); })
       ).catch((e: Error) => { if (live) setErr(e.message); });
     load();
     const id = setInterval(load, 120e3);
     return () => { live = false; clearInterval(id); };
-  }, [kind]);
+  }, [kind, keep]);
 
-  const duel = kind === "duel" ? duels?.[sel] ?? null : null;
+  // the duel is picked by id, so a reordered or longer list never swaps the market under the user
+  const [pickedDuel, setPickedDuel] = useState<string | null>(null);
+  const duel = kind === "duel" ? duels?.find((d) => d.id === pickedDuel) ?? duels?.[0] ?? null : null;
   const duelId = duel?.id;
   useEffect(() => {
     if (!duelId) return;
@@ -148,13 +151,13 @@ export function Arena({ kind }: { kind: "duel" | "race" }) {
       <div className="arena">
         <nav className="frame mlist" aria-label={kind === "duel" ? "Duels" : "Race field"}>
           <div className="ml-head"><b>{kind === "duel" ? "Duels" : race ? `${race.category} race` : "Race"}</b><span className="ml-live"><i className="live-dot" />{kind === "duel" ? `${duels?.length ?? 0} live` : race ? `ends in ${countdown(race.end - now)}` : ""}</span></div>
-          {kind === "duel" && (duels ?? []).map((d, i) => {
+          {kind === "duel" && (duels ?? []).map((d) => {
             const g = d.ratio - 1;
             return (
-              <button key={d.id} type="button" className="ml-row" aria-pressed={i === sel} onClick={() => { setSel(i); setLev(null); }}>
+              <button key={d.id} type="button" className="ml-row" aria-pressed={d.id === duel?.id} onClick={() => { setPickedDuel(d.id); setLev(null); }}>
                 <span className="pair-logos"><TokenLogo src={d.challenger.image} size={24} alt="" /><TokenLogo src={d.leader.image} size={24} alt="" /></span>
-                <span className="ml-name"><b>{d.challenger.symbol} vs {d.leader.symbol}</b><small>#{d.challenger.rank} vs #{d.leader.rank}</small></span>
-                <span className="ml-gap num">{Math.abs(g * 100).toFixed(2)}%</span>
+                <span className="ml-name"><b>{d.challenger.symbol} vs {d.leader.symbol}</b><small>#{d.challenger.rank} vs #{d.leader.rank}{keep.split(",").includes(d.id) && <em className="ml-mine">Your bet</em>}</small></span>
+                <span className={`ml-gap num ${g >= 0 ? "up" : ""}`} title={g >= 0 ? `${d.challenger.symbol} is ahead` : `${d.challenger.symbol} is behind`}>{g >= 0 ? "+" : "−"}{Math.abs(g * 100).toFixed(2)}%</span>
               </button>
             );
           })}
@@ -334,7 +337,7 @@ export function Arena({ kind }: { kind: "duel" | "race" }) {
             <button className="cta" type="button" disabled={!q || stake <= 0} onClick={open}>
               {!under ? "Loading market…" : stake <= 0 ? "Enter an amount" : kind === "duel" ? `Bet ${sideLabel(effSide)}` : `Back ${pickName}`}
             </button>
-            <CoinGeckoBadge />
+            <CoinGeckoBadge className="center" />
           </div>
         </aside>
       </div>

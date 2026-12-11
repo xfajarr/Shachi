@@ -41,19 +41,43 @@ const readable = (m: Market) => /^[\x20-\x7e]+$/.test(m.symbol);
 
 const MAX_GAP = 0.05;
 
-/** Neighbours on the CoinGecko top 100 whose market caps are within 5%: the lower one is the challenger. */
-export const getDuels = () =>
-  cached("duels", 120e3, async (): Promise<Duel[]> => {
+const LISTED = 8;
+
+/**
+ * Duels: neighbours on the CoinGecko top 100 within 5% (the lower one is the challenger), plus every id in
+ * `keep`: pairs with an open position stay listed until that position's round ends, even if they stop being
+ * neighbours.
+ */
+export const getDuels = (keep: string[] = []) =>
+  cached(`duels:${[...keep].sort().join(",")}`, 120e3, async (): Promise<Duel[]> => {
     const rows = await gecko<Market[]>("/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1");
     const live = rows.filter((m) => (m.market_cap ?? 0) > 0 && !dull(m) && readable(m));
-    const duels: Duel[] = [];
+    const byId = new Map(rows.map((m) => [m.id, m]));
+    const fresh: string[] = [];
     for (let i = 0; i + 1 < live.length; i++) {
       const top = live[i], low = live[i + 1];
-      const ratio = (low.market_cap ?? 0) / (top.market_cap ?? 1);
-      if (1 - ratio > MAX_GAP) continue;
-      duels.push({ id: `${low.id}--${top.id}`, challenger: toCoin(low), leader: toCoin(top), ratio });
+      if (1 - (low.market_cap ?? 0) / (top.market_cap ?? 1) > MAX_GAP) continue;
+      fresh.push(`${low.id}--${top.id}`);
     }
-    return duels.sort((a, b) => b.ratio - a.ratio).slice(0, 8);
+    const closest = fresh.slice().sort((x, y) => gapOf(x) - gapOf(y)).slice(0, LISTED);
+    const ids = [...new Set([...closest, ...keep])].filter((id) => id.split("--").length === 2 && id.split("--").every((c) => ID.test(c)));
+
+    // coins that fell out of the top 100 still need a current market cap
+    const missing = [...new Set(ids.flatMap((id) => id.split("--")))].filter((c) => !byId.has(c));
+    if (missing.length) for (const m of await gecko<Market[]>(`/coins/markets?vs_currency=usd&ids=${missing.join(",")}`)) byId.set(m.id, m);
+
+    const duels: Duel[] = [];
+    for (const id of ids) {
+      const [c, l] = id.split("--").map((x) => byId.get(x));
+      if (!c?.market_cap || !l?.market_cap) continue;
+      duels.push({ id, challenger: toCoin(c), leader: toCoin(l), ratio: c.market_cap / l.market_cap });
+    }
+    return duels.sort((a, b) => Math.abs(1 - a.ratio) - Math.abs(1 - b.ratio));
+
+    function gapOf(id: string) {
+      const [c, l] = id.split("--").map((x) => byId.get(x)!);
+      return 1 - (c.market_cap ?? 0) / (l.market_cap ?? 1);
+    }
   });
 
 const ID = /^[a-z0-9-]{1,80}$/;
