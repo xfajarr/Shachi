@@ -36,6 +36,8 @@ const toCoin = (m: Market): BoardCoin => ({ id: m.id, symbol: m.symbol.toUpperCa
 // ponytail: name heuristic; switch to CoinGecko category filters if it lets something dull through.
 const DULL = /usd|eur|dollar|stable|wrapped|staked|bridged|steth|weth|eeth|btcb|cbbtc|wbt|whitebit|fund|treasury|bill|clo|yield|gold|paxg|xaut|gho|usyc|ustb|eutbl|tokeni/i;
 const dull = (m: Market) => DULL.test(`${m.id} ${m.symbol} ${m.name}`) || Math.abs(m.current_price - 1) < 0.03;
+// Symbols outside plain ASCII are hard to read in a market list.
+const readable = (m: Market) => /^[\x20-\x7e]+$/.test(m.symbol);
 
 const MAX_GAP = 0.05;
 
@@ -43,7 +45,7 @@ const MAX_GAP = 0.05;
 export const getDuels = () =>
   cached("duels", 120e3, async (): Promise<Duel[]> => {
     const rows = await gecko<Market[]>("/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1");
-    const live = rows.filter((m) => (m.market_cap ?? 0) > 0 && !dull(m));
+    const live = rows.filter((m) => (m.market_cap ?? 0) > 0 && !dull(m) && readable(m));
     const duels: Duel[] = [];
     for (let i = 0; i + 1 < live.length; i++) {
       const top = live[i], low = live[i + 1];

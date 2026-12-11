@@ -162,55 +162,72 @@ export function Arena({ kind }: { kind: "duel" | "race" }) {
 
   return (
     <div className="page">
-      {kind === "duel" && duels && duels.length > 0 && (
-        <div className="duel-grid" role="group" aria-label="Duels">
-          {duels.map((d, i) => {
-            const gap = 1 - d.ratio;
+      <div className="arena">
+        <nav className="frame mlist" aria-label={kind === "duel" ? "Duels" : "Race field"}>
+          <div className="ml-head"><b>{kind === "duel" ? "Duels" : race ? `${race.category} race` : "Race"}</b><span className="ml-live"><i className="live-dot" />{kind === "duel" ? `${duels?.length ?? 0} live` : race ? `ends in ${countdown(race.end - now)}` : ""}</span></div>
+          {kind === "duel" && (duels ?? []).map((d, i) => {
+            const g = d.ratio - 1;
             return (
-              <button key={d.id} type="button" className="duel-card" aria-pressed={i === sel} onClick={() => { setSel(i); setLev(null); }}>
-                <span className="dc-top">
-                  <span className="pair-logos"><TokenLogo src={d.challenger.image} size={26} alt="" /><TokenLogo src={d.leader.image} size={26} alt="" /></span>
-                  <b>{d.challenger.symbol} <span className="muted">vs</span> {d.leader.symbol}</b>
-                </span>
-                <span className="dc-meter" aria-hidden="true"><i style={{ width: `${Math.max(4, (1 - gap / 0.05) * 100)}%` }} /></span>
-                <span className="dc-sub"><span>#{d.challenger.rank} chasing #{d.leader.rank}</span><span className="num">{(gap * 100).toFixed(2)}% behind</span></span>
+              <button key={d.id} type="button" className="ml-row" aria-pressed={i === sel} onClick={() => { setSel(i); setLev(null); }}>
+                <span className="pair-logos"><TokenLogo src={d.challenger.image} size={24} alt="" /><TokenLogo src={d.leader.image} size={24} alt="" /></span>
+                <span className="ml-name"><b>{d.challenger.symbol} vs {d.leader.symbol}</b><small>#{d.challenger.rank} vs #{d.leader.rank}</small></span>
+                <span className="ml-gap num">{Math.abs(g * 100).toFixed(2)}%</span>
               </button>
             );
           })}
-        </div>
-      )}
-      <div className="perps">
+          {kind === "race" && race && standings(race).map(({ i, idx, growth }, k) => (
+            <button key={race.field[i].id} type="button" className="ml-row" aria-pressed={i === sel} onClick={() => { setSel(i); setLev(null); }}>
+              <span className="ml-rank num">{k + 1}</span>
+              <TokenLogo src={race.field[i].image} size={24} alt="" />
+              <span className="ml-name"><b><i className="sw" style={{ background: RACE_COLORS[i] }} /> {race.field[i].symbol}</b><small>{pctOf(growth - 1, 1)} this week</small></span>
+              <span className={`ml-gap num ${idx >= 1 ? "up" : "down"}`}>{pctOf(idx - 1, 1)}</span>
+            </button>
+          ))}
+          {loading && !err && <div className="empty"><b>Loading…</b></div>}
+          {kind === "duel" && duels?.length === 0 && <div className="empty"><b>No close neighbours right now</b></div>}
+          <p className="ml-foot">{kind === "duel" ? "Neighbours on the CoinGecko top 100, less than 5% apart." : "Score: growth vs the field average."}</p>
+        </nav>
         <div className="col">
           <div className="frame">
             <div className="fh arena-head">
               {kind === "duel" && duel && (
                 <>
                   <h1>Will {duel.challenger.symbol} overtake {duel.leader.symbol}?</h1>
-                  <div className="mkt-stats">
-                    <div className="stat"><span>{duel.challenger.symbol} market cap · #{duel.challenger.rank}</span><span>{compact(liveCap(duel.challenger))}</span></div>
-                    <div className="stat"><span>{duel.leader.symbol} market cap · #{duel.leader.rank}</span><span>{compact(liveCap(duel.leader))}</span></div>
-                    <div className="stat"><span>Gap</span><span className={(under?.S ?? duel.ratio) >= 1 ? "up" : "down"}>{duel.challenger.symbol} {Math.abs(((under?.S ?? duel.ratio) - 1) * 100).toFixed(2)}% {(under?.S ?? duel.ratio) >= 1 ? "ahead" : "behind"}</span></div>
-                    <div className="stat"><span>Passed each other, 30d</span><span>{series ? `${crossings(series.v)}×` : "…"}</span></div>
-                  </div>
+                  {(() => {
+                    const g = (under?.S ?? duel.ratio) - 1;
+                    const ahead = g >= 0;
+                    const w = Math.min(50, (Math.abs(g) / 0.01) * 50); // a 1% gap fills half the bar
+                    return (
+                      <div className="vs">
+                        <div className="vs-side">
+                          <TokenLogo src={duel.challenger.image} size={36} alt="" />
+                          <span><b>{duel.challenger.symbol}</b><small>#{duel.challenger.rank} · {compact(liveCap(duel.challenger))}</small></span>
+                        </div>
+                        <div className="vs-mid">
+                          <span className={`vs-gap ${ahead ? "up" : "down"}`}>{duel.challenger.symbol} {Math.abs(g * 100).toFixed(2)}% {ahead ? "ahead" : "behind"}</span>
+                          <span className="vs-bar" aria-hidden="true"><i className={ahead ? "l" : "r"} style={{ width: `${Math.max(2, w)}%` }} /></span>
+                          <small>Passed each other {series ? `${crossings(series.v)}×` : "…"} in 30 days</small>
+                        </div>
+                        <div className="vs-side r">
+                          <span><b>{duel.leader.symbol}</b><small>#{duel.leader.rank} · {compact(liveCap(duel.leader))}</small></span>
+                          <TokenLogo src={duel.leader.image} size={36} alt="" />
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </>
               )}
               {kind === "race" && race && (
                 <>
                   <h1>Which {race.category} coin wins the week?</h1>
                   <p className="arena-sub">Growth since Monday. Beat the other three to win.</p>
-                  <div className="mkt-stats">
-                    {standings(race).map(({ i, idx, growth }, k) => (
-                      <div className="stat" key={race.field[i].id}><span><i className="sw" style={{ background: RACE_COLORS[i] }} /> {k + 1}. {race.field[i].symbol}</span><span className={idx >= 1 ? "up" : "down"}>{pctOf(growth - 1, 1)}</span></div>
-                    ))}
-                    <div className="stat"><span>Ends in</span><span>{countdown(race.end - now)}</span></div>
-                  </div>
                 </>
               )}
-              {loading && !err && <h1 className="muted">Loading…</h1>}
+              {loading && !err && <h1 className="muted">Loading the leaderboard…</h1>}
               {err && <h1 className="down">CoinGecko unavailable</h1>}
             </div>
             <div className="chart-tools arena-tools">
-              <span className="arena-cap">{kind === "race" ? "Market cap change since Monday" : duel ? <>{duel.challenger.symbol} vs {duel.leader.symbol} market cap · above 0% means {duel.challenger.symbol} is bigger</> : null}</span>
+              <span className="arena-cap">{kind === "race" ? "Market cap change since Monday" : duel ? <>Market cap gap · above 0% means {duel.challenger.symbol} is bigger</> : null}</span>
               <Slide className="seg">
                 {windows.map((w) => <button key={w.label} type="button" aria-pressed={winLabel === w.label} onClick={() => setWinLabel(w.label)}>{w.label === "Live" && <i className="live-dot" />}{w.label}</button>)}
               </Slide>
