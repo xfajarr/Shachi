@@ -1,0 +1,55 @@
+import { useEffect } from "react";
+import { Link, NavLink, Outlet } from "react-router";
+import { usd, signedUsd } from "~/lib/format";
+import { dismissResult, useBets } from "~/lib/useBets";
+
+export function TopBar() {
+  const { balance } = useBets();
+  return (
+    <header className="topbar">
+      <Link to="/" className="brand" aria-label="Shachi home">
+        <img src="/shachi-orca.png" alt="" width={58} height={45} />
+        <b>Shachi</b>
+        <span className="kana">シャチ</span>
+      </Link>
+      <nav className="nav">
+        <NavLink to="/races">Races</NavLink>
+        <NavLink to="/duels">Duels</NavLink>
+        <NavLink to="/portfolio">My pod</NavLink>
+      </nav>
+      <span className="balance" title="Paper balance">{usd(balance)}</span>
+    </header>
+  );
+}
+
+/** Win: the orca breaches. Loss: it dives. Shown when a position settles. */
+function ResultCard() {
+  const { result } = useBets();
+  useEffect(() => {
+    if (!result) return;
+    const id = setTimeout(dismissResult, 7000);
+    return () => clearTimeout(id);
+  }, [result]);
+  if (!result) return null;
+  const win = result.pnl >= 0;
+  return (
+    <button type="button" className={`result ${win ? "win" : "loss"}`} onClick={dismissResult} aria-live="polite">
+      <span className="result-orca"><img src="/shachi-orca.png" alt="" className={win ? "leap" : "sink"} /></span>
+      <span className="result-text">
+        <b>{win ? "Breach!" : "Dived."} {signedUsd(result.pnl)}</b>
+        <small>{result.title}</small>
+      </span>
+      {win && <span className="stamp" aria-hidden="true">勝</span>}
+    </button>
+  );
+}
+
+export default function Shell() {
+  return (
+    <>
+      <TopBar />
+      <Outlet />
+      <ResultCard />
+    </>
+  );
+}
