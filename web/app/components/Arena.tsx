@@ -117,7 +117,6 @@ export function Arena(props: { kind: "duel"; initial: Duel[] } | { kind: "race";
   const [raw, setRaw] = useState("100");
   const [lev, setLev] = useState<number | null>(null);
   const [round, setRound] = useState<RoundId | "race">(kind === "race" ? "race" : "1d");
-  const [degen, setDegen] = useState(true);
   const [win, setWin] = useState(LIVE.label);
 
   // the underlying the ticket prices: ratio for duels, race index for races (1 = keeping pace)
@@ -161,7 +160,7 @@ export function Arena(props: { kind: "duel"; initial: Duel[] } | { kind: "race";
   const chartLines: Line[] = !lines ? [] : kind === "duel"
     ? [{ id: duel!.challenger.symbol, icon: duel!.challenger.image, color: "#3a87fa", data: lines[0], value: lines[0][lines[0].length - 1].value }]
     : race!.field.map((c, i) => ({ id: c.symbol, icon: c.image, color: i === sel ? "#3a87fa" : OTHER_LINES[race!.field.filter((_, j) => j !== sel).indexOf(c)], data: lines[i], value: lines[i][lines[i].length - 1].value }));
-  const fx = degen ? { degen: { scale: 1.3, downMomentum: true }, momentum: true, pulse: true, fill: kind === "duel" } : { degen: false, momentum: false, pulse: false, fill: false };
+  const fx = { degen: { scale: 1.3, downMomentum: true }, momentum: true, pulse: true, fill: kind === "duel" };
 
   const chartTools = (
     <div className="chart-tools">
@@ -170,10 +169,6 @@ export function Arena(props: { kind: "duel"; initial: Duel[] } | { kind: "race";
           <button key={w.label} type="button" aria-pressed={win === w.label} onClick={() => setWin(w.label)}>{w.label}</button>
         ))}
       </div>
-      <button type="button" className={`degen press ${degen ? "on" : ""}`} aria-pressed={degen} onClick={() => setDegen(!degen)}>
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg>
-        Degen {degen ? "on" : "off"}
-      </button>
     </div>
   );
 

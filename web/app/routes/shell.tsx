@@ -1,10 +1,24 @@
-import { useEffect } from "react";
-import { Link, NavLink, Outlet } from "react-router";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { usd, signedUsd } from "~/lib/format";
 import { dismissResult, useBets } from "~/lib/useBets";
 
 export function TopBar() {
   const { balance } = useBets();
+  const nav = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
+  // the white pill swims to whichever tab is active
+  useLayoutEffect(() => {
+    const place = () => {
+      const a = nav.current?.querySelector<HTMLAnchorElement>("a.active");
+      setPill(a ? { left: a.offsetLeft, width: a.offsetWidth } : null);
+    };
+    place();
+    document.fonts?.ready.then(place);
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [pathname]);
   return (
     <header className="topbar">
       <Link to="/" className="brand" aria-label="Shachi home">
@@ -12,7 +26,9 @@ export function TopBar() {
         <b>Shachi</b>
         <span className="kana">シャチ</span>
       </Link>
-      <nav className="nav">
+      <nav className={`nav ${pill ? "has-pill" : ""}`} ref={nav}>
+        {pill && <span className="nav-pill" style={{ left: pill.left, width: pill.width }} aria-hidden="true" />}
+        {pill && <span key={pathname} className="nav-splash" style={{ left: pill.left }} aria-hidden="true" />}
         <NavLink to="/races">Races</NavLink>
         <NavLink to="/duels">Duels</NavLink>
         <NavLink to="/portfolio">My pod</NavLink>
