@@ -99,10 +99,20 @@ Every screen that shows CoinGecko data carries "Data by CoinGecko".
 
 The `shachi` Anchor program (`programs/shachi`) holds the money and the rules:
 
-- **Markets are CoinGecko numbers on-chain.** A keeper posts each market's value (a duel's market-cap ratio, or a race coin's growth vs the pack) into a `Market` account, with the SHA-256 of the CoinGecko response it came from, so anyone can check where a settlement number came from. Each market keeps its last 24 values.
-- **Positions:** `open_position` moves the stake into the vault and records entry value, side, leverage and round end. Payout at settlement is `stake × clamp(1 + leverage × move, 0, 4)`.
+- **Markets are CoinGecko numbers on-chain.** A keeper posts each market's value (a duel's market-cap ratio, or a race coin's growth vs the pack) into a `Market` account, with a SHA-256 of the CoinGecko numbers it was computed from (market caps, or the race's growth figures). Each market keeps its last 24 values.
+- **Positions:** `open_position` moves the stake into the vault and records entry value, side, leverage and round end. Payout at settlement is `stake after fee × clamp(1 + leverage × move, 0, 4)`.
 - **Settlement is permissionless:** after the round ends anyone can call `settle_position`; it uses the first value posted after expiry (within 30 minutes) and pays the owner from the vault. If no value arrives in that window, the stake is refunded.
 - **Test USD:** the program owns a 6-decimal test USD mint with a devnet faucet (`faucet` tops a wallet up to 1,000).
+- **Keeper:** runs inside the web server (`web/app/lib/keeper.server.ts`). Every minute it posts the value of every listed duel and race coin, keeps posting duels that still have open positions, and settles positions whose round has ended.
+- **Wallets:** Phantom, Solflare and Backpack through the Solana wallet adapter. Without a wallet the app runs in practice mode (balance in the browser) so anyone can try it.
+
+| Devnet | Address |
+| --- | --- |
+| Program `shachi` | `HMN1aRWQcAGJjp6d952oPGMJZe17NPQUw7iGUFe5czZF` |
+| Config | `C7UE3U2gStEVs7rAZ1ZRfdc8xyUEhmRgaULWqHvmYFZY` |
+| Test USD mint | `4u24gNEFcY1a7n4ShQ4rgDc1MHUvnW6aFjVWhvM32GPz` |
+| Vault | `Bi7XprYm6s1X7TaHGFvivYnrfbB2neN1ippG7xsmzUSa` |
+| Keeper | `Ck5QBQQnoVqA7bqnPa3BuYaeN2Kkf6et7HGBujVgP1Dy` |
 
 ## Run it locally
 
@@ -117,6 +127,8 @@ pnpm --filter @shachi/web dev         # http://localhost:5173, then open /races 
 | Variable (`web/.env`) | Needed for |
 | --- | --- |
 | `COINGECKO_PRO_API_KEY` | Duels, Races and the live WebSocket stream. Without it the app falls back to CoinGecko's public API (rate-limited) and polling. |
+| `KEEPER_KEYPAIR` or `KEEPER_SECRET` | Turns on the keeper (posting values, settling). Must be the program's keeper key. |
+| `SOLANA_RPC_URL` | Server-side devnet RPC for the keeper. Defaults to the public endpoint. |
 
 The web app is [React Router 8](https://reactrouter.com) (framework mode, the successor of Remix) with server loaders and resource routes; `pnpm --filter @shachi/web build && pnpm --filter @shachi/web start` runs the production build.
 
@@ -140,7 +152,11 @@ cd web && pnpm typecheck && pnpm build
 
 ```bash
 cargo test -p shachi                  # payout and settlement unit tests
-anchor build -p shachi
+# devnet needs SBPFv3; deploy with an Agave 4.x CLI
+cargo build-sbf --manifest-path programs/shachi/Cargo.toml --tools-version v1.58 --arch v3
+anchor idl build -p shachi -o target/idl/shachi.json
+node web/scripts/setup.mjs <admin keypair> <keeper pubkey>   # config, mint, vault, seed liquidity
+node --env-file=web/.env web/scripts/e2e.mjs <trader keypair>   # faucet, open a 5-minute position, wait for the keeper to settle
 ```
 
 Not audited. Devnet only.
@@ -148,10 +164,9 @@ Not audited. Devnet only.
 
 ## Roadmap
 
-1. CoinGecko oracle market on-chain: one gap account per duel, keeper posts CoinGecko snapshots with a response hash, settlement requires 3 consecutive hourly snapshots and an on-chain pool price check (stops a data glitch from paying out).
-2. Duels and Races positions opened and settled through the program on devnet.
-3. Category races beyond Solana Meme (AI agents, RWA, DePIN).
-4. Challenge a friend with a Solana Action (Blink).
+1. Harder settlement: require several consecutive keeper values (and more than one keeper) before a payout, so one bad CoinGecko read can't settle a round.
+2. Category races beyond Solana Meme (AI agents, RWA, DePIN).
+3. Challenge a friend with a Solana Action (Blink).
 
 ## Attribution
 

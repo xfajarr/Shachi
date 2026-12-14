@@ -1,6 +1,7 @@
 // Shared between the browser, the server and the keeper: program id, PDAs and how a market is named on-chain.
 import { AnchorProvider, BN, Program, type Wallet } from "@coral-xyz/anchor";
 import { Connection, PublicKey } from "@solana/web3.js";
+import { Buffer } from "buffer";
 import idl from "./idl/shachi.json";
 import type { Shachi } from "./idl/shachi";
 

@@ -1,6 +1,6 @@
-// Shared shapes and math for Duels and Races. Pricing uses the capped spread in lib/pricing.ts with a
-// market-cap ratio, or a race index, as the underlying instead of a price.
-import { payoutAt, quote, realizedVol, type Side } from "./pricing";
+// Shared shapes and math for Duels and Races. The underlying of a position is a market-cap ratio (duels) or a
+// race index (races); lib/pricing.ts has the payoff.
+import { netOf, payout, realizedVol, type Side } from "./pricing";
 
 export interface BoardCoin { id: string; symbol: string; name: string; image: string; rank: number; marketCap: number }
 /** challenger sits one place below leader on CoinGecko; ratio = challenger cap / leader cap (below 1). */
@@ -46,30 +46,31 @@ export interface Bet {
   side: Side;
   lev: number;
   stake: number;
+  net: number; // stake after the open fee
   entry: number;
-  floor: number;
-  cap: number;
-  q: number;
   openedAt: number;
   expiresAt: number;
+  /** on-chain positions: the market's latest keeper value */
+  live?: number;
+  onchain?: boolean;
   settled?: { at: number; value: number; payout: number };
 }
 
-export function openBet(p: Omit<Bet, "id" | "floor" | "cap" | "q" | "openedAt" | "expiresAt" | "settled"> & { days: number; vol: number }): Bet {
-  const q = quote(p.side, p.entry, p.lev, p.days, p.stake, p.vol);
+export function openBet(p: Omit<Bet, "id" | "net" | "openedAt" | "expiresAt" | "settled"> & { days: number }): Bet {
   const now = Date.now();
-  const { days, vol, ...rest } = p;
-  void vol;
-  return { ...rest, id: `${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`, floor: q.floor, cap: q.cap, q: q.q, openedAt: now, expiresAt: now + days * 864e5 };
+  const { days, ...rest } = p;
+  return { ...rest, id: `${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`, net: netOf(p.stake), openedAt: now, expiresAt: now + days * 864e5 };
 }
 
-export const settleBet = (b: Bet, value: number): Bet => ({ ...b, settled: { at: Date.now(), value, payout: payoutAt(b.side, b.q, b.floor, b.cap, value) } });
+export const betPayout = (b: Bet, value: number) => payout(b.side, b.lev, b.net, b.entry, value);
+export const settleBet = (b: Bet, value: number): Bet => ({ ...b, settled: { at: Date.now(), value, payout: betPayout(b, value) } });
 
 /**
  * The bet's underlying right now. Duels: challenger cap / leader cap from `caps` (latest CoinGecko market caps
  * of the bet's own two coins), else from the live duel list. Races: the pick's race index.
  */
 export function currentValue(b: Bet, duels: Duel[] | null, race: Race | null, caps: Record<string, number> = {}): number | null {
+  if (b.live) return b.live;
   if (b.kind === "duel") {
     const [a, l] = b.market.split("--");
     if (caps[a] && caps[l]) return caps[a] / caps[l];

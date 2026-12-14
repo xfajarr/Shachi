@@ -1,80 +1,16 @@
-// Position pricing: a fully collateralized call spread (long) or put spread (short).
-// Floor = S0(1 - 1/L) for longs, S0(1 + 1/L) for shorts. Cap = S0(1 + k/L) / S0(1 - k/L).
-// Payout at expiry = q * (clamp(S_T, floor, cap) - floor) for longs, mirrored for shorts.
-
+// Position payoff, the same formula as programs/shachi (payout = net stake x clamp(1 + lev x move, 0, 4)):
+// you can lose at most your stake and win at most 3x it. The vault keeps a 0.4% open fee.
 export type Side = "long" | "short";
 
-export const K_CAP = 3; // max profit is ~k times the premium
-export const OPEN_FEE = 0.004; // 0.4% of collateral
-export const VOL_MARKUP = 1.1; // vault prices with 10% extra vol (1 day and longer)
-
-/** Extra vol the vault charges. Shorter positions get more: jumps matter more than the model assumes. */
-export function volMarkup(days: number) {
-  if (days <= 0.5 / 24) return 1.3;
-  if (days <= 1 / 24) return 1.2;
-  if (days < 1) return 1.15;
-  return VOL_MARKUP;
-}
-
+export const FEE = 0.004;
+export const MAX_MULT = 4;
 export const YEAR_MS = 365 * 864e5;
 
-export function ncdf(x: number): number {
-  if (x === Infinity) return 1;
-  if (x === -Infinity) return 0;
-  const t = 1 / (1 + 0.2316419 * Math.abs(x));
-  const d = 0.3989423 * Math.exp((-x * x) / 2);
-  const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
-  return x > 0 ? 1 - p : p;
-}
+export const netOf = (stake: number) => stake * (1 - FEE);
 
-export function bsCall(S: number, K: number, T: number, v: number): number {
-  if (K <= 0) return S;
-  if (T <= 0) return Math.max(S - K, 0);
-  const sq = v * Math.sqrt(T);
-  const d1 = (Math.log(S / K) + 0.5 * v * v * T) / sq;
-  return S * ncdf(d1) - K * ncdf(d1 - sq);
-}
-
-export const bsPut = (S: number, K: number, T: number, v: number) => bsCall(S, K, T, v) - S + K;
-
-export function spreadValue(side: Side, S: number, floor: number, cap: number, T: number, v: number) {
-  return side === "long" ? bsCall(S, floor, T, v) - bsCall(S, cap, T, v) : bsPut(S, floor, T, v) - bsPut(S, cap, T, v);
-}
-
-export function levels(side: Side, S: number, lev: number) {
-  const floor = side === "long" ? S * (1 - 1 / lev) : S * (1 + 1 / lev);
-  const cap = side === "long" ? S * (1 + K_CAP / lev) : S * Math.max(1 - K_CAP / lev, 0.1);
-  return { floor, cap };
-}
-
-export interface Quote {
-  S: number;
-  floor: number;
-  cap: number;
-  q: number;
-  fee: number;
-  exposure: number;
-  maxProfit: number;
-  maxPayout: number;
-  breakeven: number;
-  unit: number;
-}
-
-export function quote(side: Side, S: number, lev: number, days: number, collateral: number, vol: number): Quote {
-  const { floor, cap } = levels(side, S, lev);
-  const unit = spreadValue(side, S, floor, cap, days / 365, vol * volMarkup(days));
-  const fee = collateral * OPEN_FEE;
-  const q = collateral > 0 ? (collateral - fee) / unit : 0;
-  const maxPayout = q * Math.abs(cap - floor);
-  const breakeven = q > 0 ? (side === "long" ? floor + collateral / q : floor - collateral / q) : S;
-  return { S, floor, cap, q, fee, exposure: q * S, maxProfit: maxPayout - collateral, maxPayout, breakeven, unit };
-}
-
-/** Payout at expiry for a settled position. */
-export function payoutAt(side: Side, q: number, floor: number, cap: number, S: number) {
-  return side === "long"
-    ? q * (Math.min(Math.max(S, floor), cap) - floor)
-    : q * (floor - Math.max(Math.min(S, floor), cap));
+export function payout(side: Side, lev: number, net: number, entry: number, value: number) {
+  const move = (value / entry - 1) * (side === "long" ? 1 : -1);
+  return net * Math.min(Math.max(1 + lev * move, 0), MAX_MULT);
 }
 
 /** Annualized realized vol from closes sampled every `stepMs`. */

@@ -1,10 +1,11 @@
 // Duels and Races share one screen: a CoinGecko-backed underlying (market-cap ratio, or race index), its live
 // chart, and a ticket for a capped position (no liquidation before the round ends).
 import { useEffect, useMemo, useState } from "react";
-import { currentValue, getJson, hourlyVol, openBet, raceIndex, ROUNDS, suggestedLev, type Duel, type Live, type Race, type RoundId, type Series } from "~/lib/board";
-import { payoutAt, quote, type Side } from "~/lib/pricing";
+import { betPayout, currentValue, getJson, hourlyVol, raceIndex, ROUNDS, suggestedLev, type Duel, type Live, type Race, type RoundId, type Series } from "~/lib/board";
+import { MAX_MULT, netOf, type Side } from "~/lib/pricing";
 import { compactUsd, countdown, signedPct, signedUsd, usd } from "~/lib/format";
 import { openDuelIds, useAutoSettle, useBetCaps, useBets } from "~/lib/useBets";
+import { useBook } from "~/lib/useBook";
 import { LiveChart, type Line } from "./LiveChart";
 import { SplashBar } from "./SplashBar";
 
@@ -51,7 +52,10 @@ function useMounted() {
 
 export function Arena(props: { kind: "duel"; initial: Duel[] } | { kind: "race"; initial: Race }) {
   const { kind } = props;
-  const { balance, bets, place } = useBets();
+  const { balance, bets, place, faucet, mode, sol } = useBook();
+  const paper = useBets();
+  const [busy, setBusy] = useState(false);
+  const [txErr, setTxErr] = useState<string | null>(null);
   const now = useNow();
   const mounted = useMounted();
   const [duels, setDuels] = useState<Duel[] | null>(kind === "duel" ? props.initial : null);
@@ -132,10 +136,12 @@ export function Arena(props: { kind: "duel"; initial: Duel[] } | { kind: "race";
   const raceDays = race ? Math.max((race.end - now) / 864e5, 1 / 1440) : 1;
   const days = round === "race" ? raceDays : ROUNDS.find((r) => r.id === round)!.days;
   const stake = Math.max(0, parseFloat(raw) || 0);
-  const q = under && stake > 0 ? quote(side, under.S, L, days, stake, under.vol) : null;
+  const net = netOf(stake);
+  const ready = Boolean(under && stake > 0);
 
-  const caps = useBetCaps(bets);
-  useAutoSettle(bets, duels, race, now, caps);
+  // practice bets settle here from CoinGecko; on-chain ones are settled by the keeper
+  const caps = useBetCaps(paper.bets);
+  useAutoSettle(paper.bets, duels, race, now, caps);
 
   const pick = kind === "duel" ? duel?.challenger : race?.field[sel];
   const sideName = (s: Side) =>
@@ -144,10 +150,25 @@ export function Arena(props: { kind: "duel"; initial: Duel[] } | { kind: "race";
     ? side === "long" ? `You win if ${duel?.challenger.symbol} gains on ${duel?.leader.symbol}.` : `You win if ${duel?.leader.symbol} gains on ${duel?.challenger.symbol}.`
     : `You win if ${pick?.symbol} grows ${side === "long" ? "faster" : "slower"} than the other 3.`;
 
-  const dive = () => {
-    if (!under || !q || !pick) return;
+  const dive = async () => {
+    if (!under || !ready || !pick) return;
     const title = kind === "duel" ? `${sideName(side)} · ${duel!.challenger.symbol} vs ${duel!.leader.symbol}` : `${pick.symbol} ${side === "long" ? "beats the pack" : "falls behind"}`;
-    place(openBet({ kind, market: kind === "duel" ? duel!.id : race!.category, pick: pick.id, title, side, lev: L, stake, entry: under.S, days, vol: under.vol }));
+    // a race round "ends with the race" a minute early, so the keeper's last value of the week settles it
+    const d = kind === "race" && round === "race" ? Math.max(days - 120 / 86400, 5 / 1440) : days;
+    setBusy(true);
+    setTxErr(null);
+    try {
+      await place({ kind, market: kind === "duel" ? duel!.id : race!.category, pick: pick.id, title, side, lev: L, stake, entry: under.S, days: d, raceStart: race?.start });
+    } catch (e) {
+      setTxErr(txMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const getUsd = async () => {
+    setBusy(true);
+    setTxErr(null);
+    try { await faucet(); } catch (e) { setTxErr(txMessage(e)); } finally { setBusy(false); }
   };
 
   const windows = kind === "duel" ? DUEL_WINDOWS : [LIVE, { label: "1D", secs: DAY }, { label: "Race", secs: race ? Math.max(DAY, Math.ceil((now - race.start) / 36e5) * 3600) : 7 * DAY }];
@@ -330,13 +351,23 @@ export function Arena(props: { kind: "duel"; initial: Duel[] } | { kind: "race";
 
         <div className="outcome">
           <span>Lose max<b className="down">{usd(stake, 0)}</b></span>
-          <span>Win up to<b className="up">{q ? usd(q.maxProfit, 0) : "…"}</b></span>
+          <span>Win up to<b className="up">{ready ? usd(net * MAX_MULT - stake, 0) : "…"}</b></span>
         </div>
-        <p className="helper">{q && under ? `Each 1% move ≈ ${usd(q.q * under.S * 0.01)}. No liquidation before the round ends.` : " "}</p>
+        <p className="helper">{ready ? `Each 1% move ≈ ${usd(net * L * 0.01)}. No liquidation before the round ends.` : " "}</p>
 
-        <button type="button" className="dive press" disabled={!q || stake <= 0 || stake > balance} onClick={dive}>
-          {!under ? "Loading…" : stake > balance ? "Not enough balance" : stake <= 0 ? "Enter a stake" : "Dive in"}
-        </button>
+        {mode === "chain" && balance < 1 ? (
+          <button type="button" className="dive press" disabled={busy} onClick={getUsd}>{busy ? "Minting…" : "Get 1,000 test USD"}</button>
+        ) : (
+          <button type="button" className="dive press" disabled={!ready || busy || stake > balance} onClick={dive}>
+            {!under ? "Loading…" : busy ? "Confirm in wallet…" : stake > balance ? "Not enough balance" : stake <= 0 ? "Enter a stake" : "Dive in"}
+          </button>
+        )}
+        {txErr && <p className="tx-err" role="alert">{txErr}</p>}
+        <p className="mode-note">
+          {mode === "chain"
+            ? sol < 0.01 ? <>You need a little devnet SOL for fees: <a href="https://faucet.solana.com" target="_blank" rel="noreferrer">faucet.solana.com</a></> : "On Solana devnet with test USD. Settled by the keeper from CoinGecko."
+            : "Practice mode. Connect a wallet to play on Solana devnet."}
+        </p>
         <CoinGeckoBadge />
       </aside>
     </main>
@@ -352,6 +383,15 @@ function crossings(v: number[]) {
   return n;
 }
 
+function txMessage(e: unknown) {
+  const m = e instanceof Error ? e.message : String(e);
+  if (/rejected|denied|cancel/i.test(m)) return "Cancelled in the wallet.";
+  if (/StaleMarket/.test(m)) return "This market's on-chain value is catching up. Try again in a minute.";
+  if (/VaultFull/.test(m)) return "The vault can't cover this payout right now. Try a smaller stake.";
+  if (/insufficient|0x1\b/i.test(m)) return "Not enough devnet SOL or test USD.";
+  return m.length > 140 ? m.slice(0, 140) + "…" : m;
+}
+
 export function CoinGeckoBadge() {
   return (
     <a className="cg-badge" href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">
@@ -363,7 +403,7 @@ export function CoinGeckoBadge() {
 
 /** Open and settled positions, valued from the latest CoinGecko data. */
 export function Positions({ kind, duels, race, caps, now }: { kind?: "duel" | "race"; duels: Duel[] | null; race: Race | null; caps: Record<string, number>; now: number }) {
-  const { bets } = useBets();
+  const { bets } = useBook();
   const mine = kind ? bets.filter((b) => b.kind === kind) : bets;
   return (
     <section className="card pod">
@@ -374,13 +414,13 @@ export function Positions({ kind, duels, race, caps, now }: { kind?: "duel" | "r
         <div className="pod-list">
           {mine.map((b) => {
             const cur = b.settled?.value ?? currentValue(b, duels, race, caps);
-            const pay = b.settled?.payout ?? (cur != null ? payoutAt(b.side, b.q, b.floor, b.cap, cur) : null);
+            const pay = b.settled?.payout ?? (cur != null ? betPayout(b, cur) : null);
             const pnl = pay != null ? pay - b.stake : null;
             return (
               <div key={b.id} className={`pod-row ${b.settled && pnl != null && pnl >= 0 ? "won" : ""}`}>
                 <b>{b.title}</b>
                 <span className="muted">${b.stake} · {b.lev}x</span>
-                <span className="muted when">{b.settled ? (pnl != null && pnl >= 0 ? "Won" : "Lost") : `${countdown(b.expiresAt - now)} left`}</span>
+                <span className="muted when">{b.settled ? (pnl != null && pnl >= 0 ? "Won" : "Lost") : b.expiresAt <= now ? "Settling…" : `${countdown(b.expiresAt - now)} left`}</span>
                 <span className={`pnl ${pnl == null || pnl === 0 ? "" : pnl > 0 ? "up" : "down"}`}>{pnl != null ? signedUsd(pnl) : "…"}</span>
                 {b.settled && pnl != null && pnl >= 0 && <span className="stamp sm" aria-hidden="true">勝</span>}
               </div>

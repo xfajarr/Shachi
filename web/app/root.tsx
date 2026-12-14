@@ -1,6 +1,14 @@
+import "./polyfills";
+import { useMemo } from "react";
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
+import { WalletModalProvider } from "@solana/wallet-adapter-react-ui";
 import type { Route } from "./+types/root";
+import "@solana/wallet-adapter-react-ui/styles.css";
 import "./app.css";
+
+// browsers talk to public devnet; the server's RPC key (SOLANA_RPC_URL) never reaches the client
+const CLIENT_RPC = "https://api.devnet.solana.com";
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/icon.png", type: "image/png" },
@@ -34,7 +42,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  // Wallet Standard wallets (Phantom, Solflare, Backpack) register themselves; no adapters to list
+  const wallets = useMemo(() => [], []);
+  return (
+    <ConnectionProvider endpoint={CLIENT_RPC}>
+      <WalletProvider wallets={wallets} autoConnect>
+        <WalletModalProvider>
+          <Outlet />
+        </WalletModalProvider>
+      </WalletProvider>
+    </ConnectionProvider>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

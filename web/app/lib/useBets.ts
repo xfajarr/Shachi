@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { currentValue, getJson, settleBet, type Bet, type Duel, type Race, type Series } from "./board";
 
-const KEY = "shachi:bets:v1";
+const KEY = "shachi:bets:v2";
 const START = 1000;
 
 interface Book { balance: number; bets: Bet[] }

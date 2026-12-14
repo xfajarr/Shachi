@@ -1,10 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { usd, signedUsd } from "~/lib/format";
-import { dismissResult, useBets } from "~/lib/useBets";
+import { dismissChainResult, useBook } from "~/lib/useBook";
+import { dismissResult } from "~/lib/useBets";
 
 export function TopBar() {
-  const { balance } = useBets();
+  const { balance, mode } = useBook();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const nav = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
@@ -33,23 +37,29 @@ export function TopBar() {
         <NavLink to="/duels">Duels</NavLink>
         <NavLink to="/portfolio">My pod</NavLink>
       </nav>
-      <span className="balance" title="Paper balance">{usd(balance)}</span>
+      <div className="wallet-box">
+        <span className="balance" title={mode === "chain" ? "Test USD on Solana devnet" : "Practice balance (no wallet)"}>
+          {usd(balance)}<small>{mode === "chain" ? "test USD" : "practice"}</small>
+        </span>
+        {mounted && <WalletMultiButton />}
+      </div>
     </header>
   );
 }
 
 /** Win: the orca breaches. Loss: it dives. Shown when a position settles. */
 function ResultCard() {
-  const { result } = useBets();
+  const { result, mode } = useBook();
+  const dismiss = mode === "chain" ? dismissChainResult : dismissResult;
   useEffect(() => {
     if (!result) return;
-    const id = setTimeout(dismissResult, 7000);
+    const id = setTimeout(dismiss, 7000);
     return () => clearTimeout(id);
   }, [result]);
   if (!result) return null;
   const win = result.pnl >= 0;
   return (
-    <button type="button" className={`result ${win ? "win" : "loss"}`} onClick={dismissResult} aria-live="polite">
+    <button type="button" className={`result ${win ? "win" : "loss"}`} onClick={dismiss} aria-live="polite">
       <span className="result-orca"><img src="/shachi-orca.png" alt="" className={win ? "" : "sink"} /></span>
       <span className="result-text">
         <b>{win ? "Breach!" : "Dived."} {signedUsd(result.pnl)}</b>
