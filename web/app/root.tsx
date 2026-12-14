@@ -7,8 +7,9 @@ import type { Route } from "./+types/root";
 import "@solana/wallet-adapter-react-ui/styles.css";
 import "./app.css";
 
-// browsers talk to public devnet; the server's RPC key (SOLANA_RPC_URL) never reaches the client
-const CLIENT_RPC = "https://api.devnet.solana.com";
+// browsers send RPC through /api/rpc (the server holds the RPC key); websocket confirmations use public devnet
+const rpcUrl = () => (typeof window === "undefined" ? "http://localhost/api/rpc" : `${window.location.origin}/api/rpc`);
+const WS = "wss://api.devnet.solana.com";
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/icon.png", type: "image/png" },
@@ -45,7 +46,7 @@ export default function App() {
   // Wallet Standard wallets (Phantom, Solflare, Backpack) register themselves; no adapters to list
   const wallets = useMemo(() => [], []);
   return (
-    <ConnectionProvider endpoint={CLIENT_RPC}>
+    <ConnectionProvider endpoint={rpcUrl()} config={{ commitment: "confirmed", wsEndpoint: WS }}>
       <WalletProvider wallets={wallets} autoConnect>
         <WalletModalProvider>
           <Outlet />

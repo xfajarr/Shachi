@@ -9,4 +9,5 @@ export default [
   ]),
   route("api/board", "routes/api.board.ts"),
   route("api/live", "routes/api.live.ts"),
+  route("api/rpc", "routes/api.rpc.ts"),
 ] satisfies RouteConfig;
