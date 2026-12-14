@@ -233,8 +233,8 @@ export function Arena(props: { kind: "duel"; initial: Duel[] } | { kind: "race";
             <div className="pool">
               <div className="finish" style={{ left: `${posOf(0)}%` }}><span><img src={duel.leader.image} alt="" />{duel.leader.symbol} #{duel.leader.rank} · {compactUsd(lastCap(duel.leader))}</span></div>
               <div className="swimmer" style={{ left: `${posOf(gap)}%` }}>
-                <img className="leap" src="/shachi-orca.png" alt="" />
-                <span><img src={duel.challenger.image} alt="" />{duel.challenger.symbol} #{duel.challenger.rank}</span>
+                <img className="swimmer-coin" src={duel.challenger.image} alt="" />
+                <span>{duel.challenger.symbol} #{duel.challenger.rank}</span>
               </div>
               <div className="gapnum"><b>{Math.abs(gap * 100).toFixed(2)}%</b><span>{gap < 0 ? "to go" : "ahead"}</span></div>
               <svg className="hero-wave" viewBox="0 0 800 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q50 6 100 30 T200 30 T300 30 T400 30 T500 30 T600 30 T700 30 T800 30 V60 H0Z" /></svg>
@@ -267,7 +267,6 @@ export function Arena(props: { kind: "duel"; initial: Duel[] } | { kind: "race";
                     <img src={c.image} alt="" />
                     <b>{c.symbol}</b>
                     <span className={v >= 0 ? "up" : "down"}>{signedPct(v, 1)}</span>
-                    {r === 1 && <img className="leap mini-orca" src="/shachi-orca.png" alt="Leader" />}
                   </button>
                 );
               })}

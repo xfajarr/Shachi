@@ -34,7 +34,7 @@ function ResultCard() {
   const win = result.pnl >= 0;
   return (
     <button type="button" className={`result ${win ? "win" : "loss"}`} onClick={dismissResult} aria-live="polite">
-      <span className="result-orca"><img src="/shachi-orca.png" alt="" className={win ? "leap" : "sink"} /></span>
+      <span className="result-orca"><img src="/shachi-orca.png" alt="" className={win ? "" : "sink"} /></span>
       <span className="result-text">
         <b>{win ? "Breach!" : "Dived."} {signedUsd(result.pnl)}</b>
         <small>{result.title}</small>

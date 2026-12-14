@@ -33,11 +33,9 @@ img { display: block; }
 /* motion */
 .press { transition: transform .07s ease-out, box-shadow .07s ease-out; }
 .press:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 transparent !important; }
-@keyframes leap { 0%, 100% { transform: translateY(4px) rotate(-6deg); } 50% { transform: translateY(-10px) rotate(6deg); } }
-.leap { animation: leap 1.8s ease-in-out infinite; }
 .sink { transform: rotate(120deg); opacity: .6; }
 @keyframes pop { 0% { transform: translate(-50%, 12px) scale(.9); opacity: 0; } 100% { transform: translate(-50%, 0) scale(1); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .leap, .result { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .result { animation: none; } }
 
 /* layout */
 .page { max-width: 1280px; margin: 0 auto; padding: 0 22px 40px; }
@@ -92,9 +90,9 @@ img { display: block; }
 .pool { position: relative; height: 180px; margin-top: 8px; }
 .finish { position: absolute; top: 8px; bottom: 34px; border-left: 3px dashed var(--ink); }
 .finish span { position: absolute; left: 8px; top: -2px; display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; white-space: nowrap; }
-.finish img, .swimmer span img { width: 20px; height: 20px; border-radius: 50%; }
-.swimmer { position: absolute; top: 34px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; transition: left 1s ease-in-out; }
-.swimmer > img { width: 100px; height: 78px; object-fit: contain; }
+.finish img { width: 20px; height: 20px; border-radius: 50%; }
+.swimmer { position: absolute; top: 46px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; transition: left 1s ease-in-out; }
+.swimmer-coin { width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--ink); background: var(--ink); margin-bottom: 6px; }
 .swimmer span { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 14px; }
 .gapnum { position: absolute; left: 3%; top: 36px; display: flex; flex-direction: column; }
 .gapnum b { font-size: 50px; line-height: 1; color: var(--wave-light); }
@@ -116,6 +114,8 @@ img { display: block; }
 .chart-box.race { height: 340px; }
 .chart-box .empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-weight: 700; }
 .livechart, .livechart-canvas { position: absolute; inset: 0; }
+/* liveline puts its series chips above the canvas, so a multi-line chart leaves room for them */
+.chart-box.race .livechart-canvas { bottom: 34px; }
 .lc-icon { position: absolute; display: none; width: 28px; height: 28px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--ink); object-fit: cover; transform: translate(-50%, -50%); pointer-events: none; z-index: 2; }
 .lc-badge { position: absolute; display: none; transform: translateY(-50%); padding: 3px 10px; line-height: 16px; border-radius: 999px; color: #fff; font: 600 11px "SF Mono", Menlo, Monaco, monospace; white-space: nowrap; pointer-events: none; z-index: 3; transition: background-color .4s; }
 .lc-badge.up { background: rgb(34, 197, 94); }
@@ -123,9 +123,8 @@ img { display: block; }
 .legend { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .legend button { position: relative; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 16px; background: var(--raised); border: 2px solid transparent; box-shadow: 0 4px 0 var(--body); font-weight: 800; font-size: 14px; }
 .legend button[aria-pressed="true"] { border-color: var(--wave); }
-.legend img:not(.mini-orca) { width: 22px; height: 22px; border-radius: 50%; }
+.legend img { width: 22px; height: 22px; border-radius: 50%; }
 .legend b { flex: 1; text-align: left; }
-.mini-orca { position: absolute; right: -6px; top: -22px; width: 40px; height: 32px; object-fit: contain; }
 .rank { width: 22px; height: 22px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 12px; background: var(--body); color: var(--ink); }
 .rank.first { background: var(--ink); color: var(--body); }
 .note { font-size: 13px; color: var(--muted); }

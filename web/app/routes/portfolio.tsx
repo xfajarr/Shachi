@@ -44,7 +44,7 @@ export default function Portfolio() {
       </div>
       {bets.length === 0 && (
         <section className="card empty-pod">
-          <img className="leap" src="/shachi-orca.png" alt="" />
+          <img src="/shachi-orca.png" alt="" />
           <p>Your pod is empty.</p>
           <div className="row"><Link className="btn" to="/races">Join a race</Link><Link className="btn ghost" to="/duels">Pick a duel</Link></div>
         </section>

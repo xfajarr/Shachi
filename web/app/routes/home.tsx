@@ -32,7 +32,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               <Link className="btn ghost press" to="/duels">Pick a duel</Link>
             </div>
           </div>
-          <img className="hero-orca leap" src="/shachi-orca.png" alt="" />
+          <img className="hero-orca" src="/shachi-orca.png" alt="" />
           <svg className="hero-wave" viewBox="0 0 800 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q50 6 100 30 T200 30 T300 30 T400 30 T500 30 T600 30 T700 30 T800 30 V60 H0Z" /></svg>
         </section>
 
