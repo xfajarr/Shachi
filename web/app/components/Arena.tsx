@@ -142,7 +142,7 @@ export function Arena(props: { kind: "duel"; initial: Duel[] } | { kind: "race";
   const sideName = (s: Side) =>
     kind === "duel" ? (s === "long" ? `${duel?.challenger.symbol ?? "…"} passes` : `${duel?.leader.symbol ?? "…"} holds`) : s === "long" ? "Beats the pack" : "Falls behind";
   const helper = kind === "duel"
-    ? side === "long" ? `You win if ${duel?.challenger.symbol} closes the gap on ${duel?.leader.symbol}.` : `You win if ${duel?.leader.symbol} pulls further ahead.`
+    ? side === "long" ? `You win if ${duel?.challenger.symbol} gains on ${duel?.leader.symbol}.` : `You win if ${duel?.leader.symbol} gains on ${duel?.challenger.symbol}.`
     : `You win if ${pick?.symbol} grows ${side === "long" ? "faster" : "slower"} than the other 3.`;
 
   const dive = () => {
@@ -208,7 +208,7 @@ export function Arena(props: { kind: "duel"; initial: Duel[] } | { kind: "race";
         <nav className="card mlist" aria-label="Duels">
           <div className="ml-head"><b>Close calls</b><span className="muted">{duels?.length ?? 0} live</span></div>
           {(duels ?? []).map((d) => {
-            const g = (d.ratio - 1) * 100;
+            const g = (d.id === duel?.id && under ? under.S - 1 : d.ratio - 1) * 100;
             return (
               <button key={d.id} type="button" className="ml-row press" aria-pressed={d.id === duel?.id} onClick={() => { setPickedDuel(d.id); setLev(null); }}>
                 <span className="pair"><img src={d.challenger.image} alt="" /><img src={d.leader.image} alt="" /></span>
