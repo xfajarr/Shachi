@@ -212,8 +212,8 @@ export function Arena(props: { kind: "duel"; initial: Duel[] } | { kind: "race";
             return (
               <button key={d.id} type="button" className="ml-row press" aria-pressed={d.id === duel?.id} onClick={() => { setPickedDuel(d.id); setLev(null); }}>
                 <span className="pair"><img src={d.challenger.image} alt="" /><img src={d.leader.image} alt="" /></span>
-                <span className="ml-name"><b>{d.challenger.symbol} · {d.leader.symbol}</b>{keep.split(",").includes(d.id) && <em>yours</em>}</span>
-                <span className={`ml-gap ${g >= 0 ? "up" : ""}`}>{signedPct(g)}</span>
+                <span className="ml-name"><b>{d.challenger.symbol} vs {d.leader.symbol}</b><small>#{d.challenger.rank} · #{d.leader.rank}{keep.split(",").includes(d.id) && <em>yours</em>}</small></span>
+                <span className={`ml-gap ${g >= 0 ? "up" : ""}`}>{g >= 0 ? "+" : ""}{Math.abs(g).toFixed(2)}%<small>{g >= 0 ? "ahead" : "to go"}</small></span>
               </button>
             );
           })}
@@ -224,36 +224,42 @@ export function Arena(props: { kind: "duel"; initial: Duel[] } | { kind: "race";
       )}
 
       <div className="col">
-        {kind === "duel" && duel && (
-          <section className="card hero seig">
-            <div className="hero-head">
-              <h1>{gap < 0 ? <>Can <span className="patch">{duel.challenger.symbol}</span> pass {duel.leader.symbol}?</> : <><span className="patch">{duel.challenger.symbol}</span> passed {duel.leader.symbol}!</>}</h1>
-              <span className="chip">Passed each other {series ? crossings(series.v) : "…"}× in 30 days</span>
-            </div>
-            <div className="pool">
-              <div className="finish" style={{ left: `${posOf(0)}%` }}><span><img src={duel.leader.image} alt="" />{duel.leader.symbol} #{duel.leader.rank} · {compactUsd(lastCap(duel.leader))}</span></div>
-              <div className="swimmer" style={{ left: `${posOf(gap)}%` }}>
-                <img className="swimmer-coin" src={duel.challenger.image} alt="" />
-                <span>{duel.challenger.symbol} #{duel.challenger.rank}</span>
-              </div>
-              <div className="gapnum"><b>{Math.abs(gap * 100).toFixed(2)}%</b><span>{gap < 0 ? "to go" : "ahead"}</span></div>
-              <svg className="hero-wave" viewBox="0 0 800 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q50 6 100 30 T200 30 T300 30 T400 30 T500 30 T600 30 T700 30 T800 30 V60 H0Z" /></svg>
-            </div>
-          </section>
-        )}
-
         <section className="card chartcard">
-          <div className="chart-head">
-            {kind === "race" ? (
+          {kind === "duel" ? (
+            duel && (
+              <>
+                <div className="chart-head">
+                  <h1>{gap < 0 ? <>Can <span className="patch">{duel.challenger.symbol}</span> pass {duel.leader.symbol}?</> : <><span className="patch">{duel.challenger.symbol}</span> passed {duel.leader.symbol}!</>}</h1>
+                  <span className="chip">Passed each other {series ? crossings(series.v) : "…"}× in 30 days</span>
+                </div>
+                <div className="faceoff">
+                  <div className="fo-coin">
+                    <img src={duel.challenger.image} alt="" />
+                    <span><b>{duel.challenger.symbol}</b><small>#{duel.challenger.rank} · {compactUsd(lastCap(duel.challenger))}</small></span>
+                  </div>
+                  <div className="fo-mid">
+                    <span className={`fo-gap ${gap >= 0 ? "up" : ""}`}>{Math.abs(gap * 100).toFixed(2)}%<small>{gap < 0 ? "to go" : "ahead"}</small></span>
+                    <span className="track" aria-hidden="true">
+                      <span className="track-fill" style={{ width: `${trackFill(gap)}%` }} />
+                      <img className="track-coin" style={{ left: `${trackFill(gap)}%` }} src={duel.challenger.image} alt="" />
+                    </span>
+                  </div>
+                  <div className="fo-coin r">
+                    <span><b>{duel.leader.symbol}</b><small>#{duel.leader.rank} · {compactUsd(lastCap(duel.leader))}</small></span>
+                    <img src={duel.leader.image} alt="" />
+                  </div>
+                </div>
+              </>
+            )
+          ) : (
+            <div className="chart-head">
               <div>
                 <h1>Meme Pod Race</h1>
                 <p className="muted">Top 4 {race?.category ?? ""} coins on CoinGecko. Fastest grower this week wins.</p>
               </div>
-            ) : (
-              <h2>Gap, live</h2>
-            )}
-            {kind === "race" && race && <span className="chip">Ends in {countdown(race.end - now)}</span>}
-          </div>
+              {race && <span className="chip">Ends in {countdown(race.end - now)}</span>}
+            </div>
+          )}
           {chartTools}
           {chart}
           {kind === "race" && race && lines && (
@@ -296,8 +302,8 @@ export function Arena(props: { kind: "duel"; initial: Duel[] } | { kind: "race";
           </>
         ) : (
           <div className="sides">
-            <button type="button" className="press" aria-pressed={side === "long"} onClick={() => setSide("long")}>{sideName("long")}</button>
-            <button type="button" className="press" aria-pressed={side === "short"} onClick={() => setSide("short")}>{sideName("short")}</button>
+            <button type="button" className="press" aria-pressed={side === "long"} onClick={() => setSide("long")}>{duel && <img src={duel.challenger.image} alt="" />}{sideName("long")}</button>
+            <button type="button" className="press" aria-pressed={side === "short"} onClick={() => setSide("short")}>{duel && <img src={duel.leader.image} alt="" />}{sideName("short")}</button>
           </div>
         )}
         <p className="helper">{pick ? helper : " "}</p>
@@ -342,8 +348,8 @@ export function Arena(props: { kind: "duel"; initial: Duel[] } | { kind: "race";
   );
 }
 
-// a gap of -5%..+2% maps across the pool; 0% (same size) is the finish line
-const posOf = (g: number) => 6 + ((Math.max(-0.05, Math.min(0.02, g)) + 0.05) / 0.07) * 80;
+// how far the challenger has come: empty at a 2% gap, full (the leader's spot) once it is as big or bigger
+const trackFill = (g: number) => (g >= 0 ? 100 : Math.max(4, (1 + g / 0.02) * 100));
 
 function crossings(v: number[]) {
   let n = 0;

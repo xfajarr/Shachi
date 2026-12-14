@@ -3,7 +3,7 @@ const nf = (d: number) => new Intl.NumberFormat("en-US", { minimumFractionDigits
 export const usd = (n: number, d = 2) => (n < 0 ? "−" : "") + "$" + nf(d).format(Math.abs(n));
 export const signedUsd = (n: number, d = 2) => (n >= 0 ? "+" : "−") + "$" + nf(d).format(Math.abs(n));
 export const signedPct = (x: number, d = 2) => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(d) + "%";
-export const compactUsd = (n: number) => "$" + new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 }).format(n);
+export const compactUsd = (n: number) => "$" + new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 3 }).format(n);
 
 export function countdown(ms: number) {
   if (ms <= 0) return "0s";
