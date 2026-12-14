@@ -7,11 +7,14 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-pango = "7ENCBUJDm1Pc12oK6pFZ3UvjRuDgTxLfFTwFmY6NqWZo"
+shachi = "HMN1aRWQcAGJjp6d952oPGMJZe17NPQUw7iGUFe5czZF"
+
+[programs.devnet]
+shachi = "HMN1aRWQcAGJjp6d952oPGMJZe17NPQUw7iGUFe5czZF"
 
 [registry]
 url = "https://api.apr.dev"
 
 [provider]
-cluster = "localnet"
-wallet = "~/.config/solana/id.json"
+cluster = "devnet"
+wallet = "~/.config/solana/private-lp-devnet.json"

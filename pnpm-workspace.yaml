@@ -1,7 +1,5 @@
 packages:
   - web
-  - 'apps/*'
-  - 'packages/*'
 
 allowBuilds:
   sharp: true
@@ -9,5 +7,3 @@ allowBuilds:
   utf-8-validate: false
   protobufjs: false
 
-overrides:
-  jito-ts>@solana/web3.js: 1.98.4

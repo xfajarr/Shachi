@@ -1,14 +1,14 @@
 {
-  "name": "pango",
+  "name": "shachi",
   "private": true,
   "packageManager": "pnpm@10.33.2",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "dev:api": "pnpm --filter @pango/api dev",
-    "build:api": "pnpm --filter @pango/api build",
-    "build:program": "anchor build",
-    "build:sdk": "pnpm run build:program && node scripts/sync-idl.mjs && pnpm --filter @pango/sdk build"
+    "dev": "pnpm --filter @shachi/web dev",
+    "build": "pnpm --filter @shachi/web build",
+    "build:program": "anchor build -p shachi",
+    "test:program": "cargo test -p shachi"
   }
 }

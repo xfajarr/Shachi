@@ -1,5 +1,5 @@
 [workspace]
-members = ["programs/pango"]
+members = ["programs/shachi"]
 resolver = "2"
 
 [profile.release]
