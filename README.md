@@ -71,7 +71,7 @@ Nothing can close the position early: only the value at the end of the round cou
 
 ### Who pays the winners
 
-Every position is a **fully collateralized spread**. When a position opens, the vault locks the maximum payout, so winners are always paid. The vault is the counterparty: it keeps stakes that end at $0, earns the 0.4% open fee and a volatility markup, and caps its exposure per side. On devnet the vault holds test dollars.
+Every position is **fully collateralized**. When a position opens, the vault locks its maximum payout (4x the stake after fees), and it can't take a position it couldn't pay, so winners are always paid. The vault is the counterparty: it keeps the stakes that end at $0 and the 0.4% open fee. On devnet it holds test USD.
 
 ## How CoinGecko API is used
 
@@ -97,8 +97,12 @@ Every screen that shows CoinGecko data carries "Data by CoinGecko".
 
 ## How Solana is used
 
-- **Settlement program on devnet.** An Anchor program with vaults, fully collateralized call and put spreads, early close and permissionless settlement. Program `7ENCBUJDm1Pc12oK6pFZ3UvjRuDgTxLfFTwFmY6NqWZo`.
-- **Authority-posted oracle.** The program has an oracle account (`SimOracle`: a ring buffer of timestamped values that positions settle against). The CoinGecko oracle market (see Roadmap) writes each duel's market-cap gap into an account like it, with a hash of the CoinGecko response, so anyone can check the settlement.
+The `shachi` Anchor program (`programs/shachi`) holds the money and the rules:
+
+- **Markets are CoinGecko numbers on-chain.** A keeper posts each market's value (a duel's market-cap ratio, or a race coin's growth vs the pack) into a `Market` account, with the SHA-256 of the CoinGecko response it came from, so anyone can check where a settlement number came from. Each market keeps its last 24 values.
+- **Positions:** `open_position` moves the stake into the vault and records entry value, side, leverage and round end. Payout at settlement is `stake × clamp(1 + leverage × move, 0, 4)`.
+- **Settlement is permissionless:** after the round ends anyone can call `settle_position`; it uses the first value posted after expiry (within 30 minutes) and pays the owner from the vault. If no value arrives in that window, the stake is refunded.
+- **Test USD:** the program owns a 6-decimal test USD mint with a devnet faucet (`faucet` tops a wallet up to 1,000).
 
 ## Run it locally
 
@@ -123,29 +127,23 @@ cd web && pnpm typecheck && pnpm build
 ```
 
 <details>
-<summary><strong>Program, keeper and devnet addresses</strong></summary>
+<summary><strong>Program</strong></summary>
 
-| Component | Responsibility |
-| --- | --- |
-| `programs/pango` | Anchor program: vaults, positions, Pyth and sim oracles, fixed-point Black-Scholes pricing |
-| `apps/worker` | Keeper: volatility, settlement, sim price publishing |
-| `apps/api` | Devnet faucet and sim scenario schedule |
-| `packages/sdk` | IDL, types, PDA helpers |
-
-| | Devnet address |
-| --- | --- |
-| Program `pango` | `7ENCBUJDm1Pc12oK6pFZ3UvjRuDgTxLfFTwFmY6NqWZo` |
-| Test dollar mint (pangoUSD) | `FAwCjbkUKabtZeoEKo1LvUso7sU9ceehz4bd6TAhbvTE` |
-| pangoUSD vault | `CBWQk7Gz8umWRtaRxXQZxDCYtjbip1bpdJjW3ryXdQLx` |
-| Sim oracle | `4C7KMcTExB9813Bx2tZZinZnRTNxF2pcNWjebwJopRtc` |
+| Instruction | Who | What |
+| --- | --- | --- |
+| `initialize` | admin, once | config, test USD mint and vault |
+| `seed_vault` | admin | adds test USD liquidity |
+| `faucet` | anyone | tops a wallet up to 1,000 test USD |
+| `post_value` | keeper | CoinGecko value + response hash for one market |
+| `open_position` | trader | stake, side, 2x to 10x, round of 5 minutes to 8 days |
+| `settle_position` | anyone | pays out after the round, closes the position |
 
 ```bash
-pnpm build:sdk                        # anchor build + IDL sync + SDK
-cargo test -p pango                   # Rust unit tests
-pnpm --filter @pango/sdk test:vault   # LiteSVM: vaults and positions
+cargo test -p shachi                  # payout and settlement unit tests
+anchor build -p shachi
 ```
 
-Program guarantees: each position's maximum payout is locked when it opens (total locked capped at 80% of the vault, 40% per side); withdrawals cannot touch locked funds; pausing never blocks settlement. Not audited. Devnet only.
+Not audited. Devnet only.
 </details>
 
 ## Roadmap
