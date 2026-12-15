@@ -8,7 +8,7 @@ import { openDuelIds, reset, useAutoSettle, useBetCaps, useBets } from "~/lib/us
 import { useBook } from "~/lib/useBook";
 import type { Route } from "./+types/portfolio";
 
-export const meta: Route.MetaFunction = () => [{ title: "My pod · Shachi" }];
+export const meta: Route.MetaFunction = () => [{ title: "My pod | Shachi" }];
 
 export default function Portfolio() {
   const { balance, bets, mode } = useBook();
