@@ -23,8 +23,8 @@ screen; pixels only mark what is alive: the gap, the race, the leverage. Tokens 
 
 ## Pixel devices
 
-- Pixel art is drawn from character grids (`components/Pixel.tsx`): the orca mark on a blue tile, nav icons, the
-  up/down side arrows. Add marks there, not as image files.
+- Pixel art is drawn from character grids (`components/Pixel.tsx`): the orca mark on a blue tile and the
+  up/down side arrows. The centered navbar uses custom SVG badges with a pixel wake (`components/OrcaNav.tsx`).
 - Chart fills are a dot matrix (vendored liveline patch 4): 2px squares on a 6px grid fading downward.
 - Meters are square cells (`.cells`, the 27-cell leverage strip): lit cells light blue, the current cell white.
 - Coin logos are always rounded squares (radius about a quarter of the size) on a `--raised` tile, never circles;
@@ -39,13 +39,12 @@ screen; pixels only mark what is alive: the gap, the race, the leverage. Tokens 
 - Chips (`.tag`): 13px semibold on a tint with a 1px ring of the same hue; never faded with their parent.
 - Duel header is a face-off: chaser left, leader right (logo, rank, symbol, name, market cap, 24h volume), the gap in the middle.
 - The duel list and the ticket fill the screen height (`useFitHeight`); their contents scroll inside.
-- One blue primary button per screen (`.cta`), always in view: pinned at the foot of the ticket on desktop (the fields scroll above it), a fixed bottom bar on one column. The wallet button is white.
+- The blue ticket action (`.cta`) stays in view: pinned at the foot of the ticket on desktop (the fields scroll above it), a fixed bottom bar on one column. The compact blue Connect button in the header has a darker pressed edge; only a connected wallet shows a header balance.
 - Copy is short: labels and numbers, no explainer sentences. A side's meaning lives in its tooltip.
 
 ## Motion
 
-- One ticker runs full width above the top bar on every page, the same everywhere (race field vs the pack, then the closest duels; `components/Ticker.tsx`) (120s loop, pauses on hover); the live dot blinks in two steps; podium pillars grow to their
-  height. All stop under `prefers-reduced-motion`.
+- The live dot blinks in two steps and podium pillars grow to their height. Both stop under `prefers-reduced-motion`.
 - Everything else is colour and background transitions at 0.2s.
 
 ## Don't

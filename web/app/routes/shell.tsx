@@ -1,11 +1,21 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, Outlet } from "react-router";
+import { Link, Outlet } from "react-router";
+import { BaseWalletMultiButton } from "@solana/wallet-adapter-react-ui";
+import { OrcaNav } from "~/components/OrcaNav";
 import { ORCA, Pixel } from "~/components/Pixel";
-import { Ticker } from "~/components/Ticker";
-import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { usd, signedUsd } from "~/lib/format";
 import { dismissChainResult, useBook } from "~/lib/useBook";
 import { dismissResult } from "~/lib/useBets";
+
+const walletLabels = {
+  "no-wallet": "Connect",
+  "has-wallet": "Connect",
+  connecting: "Connecting...",
+  "change-wallet": "Change wallet",
+  "copy-address": "Copy address",
+  copied: "Copied",
+  disconnect: "Disconnect",
+};
 
 export function TopBar() {
   const { balance, mode } = useBook();
@@ -17,17 +27,15 @@ export function TopBar() {
         <span className="brand-mark"><Pixel art={ORCA} size={2} /></span>
         <b>Shachi</b>
       </Link>
-      <nav className="nav" aria-label="Main">
-        <NavLink to="/races">Races</NavLink>
-        <NavLink to="/duels">Duels</NavLink>
-        <NavLink to="/portfolio">My pod</NavLink>
-      </nav>
+      <OrcaNav />
       <div className="wallet-box">
-        <span className="balance" title={mode === "chain" ? "Test USD on Solana devnet" : "Practice balance (no wallet)"}>
-          <small>{mode === "chain" ? "Test USD" : "Practice"}</small>
-          {usd(balance)}
-        </span>
-        {mounted && <WalletMultiButton />}
+        {mode === "chain" && (
+          <span className="balance" title="Test USD on Solana devnet">
+            <small>Test USD</small>
+            {usd(balance)}
+          </span>
+        )}
+        {mounted && <BaseWalletMultiButton labels={walletLabels} />}
       </div>
     </header>
   );
@@ -59,7 +67,6 @@ function ResultCard() {
 export default function Shell() {
   return (
     <>
-      <Ticker />
       <TopBar />
       <Outlet />
       <ResultCard />

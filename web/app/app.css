@@ -6,7 +6,7 @@ live thing and the primary action; green and red only for money, always as tinte
 grids (orca mark, icons), dot-matrix chart fills, square-cell meters, CoinGecko logos scaled up pixelated.
 STORY: a judge sees two coins a fraction apart, reads the gap, picks closes in or falls back, sets leverage on a
 pixel strip, and sees max loss, break-even and max win before placing the bet.
-FIRST VIEWPORT: ticker strip; duel list left; the pair and its gap large in the centre with the dot-matrix gap
+FIRST VIEWPORT: navbar; duel list left; the pair and its gap large in the centre with the dot-matrix gap
 chart under it; the ticket right with a blue Place bet. Races open on a night-sky podium of four dithered pillars.
 FORM: user-pinned reference (pixel-touched crypto dashboards), staged as a three-column trading screen.
 */
@@ -94,32 +94,52 @@ img { display: block; }
 .link { background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 0; }
 
 /* top bar */
-.topbar { max-width: 1440px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 28px; }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); }
+.topbar {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(38vw, 372px) minmax(0, 1fr);
+  grid-template-areas: "brand nav wallet";
+  align-items: center;
+  gap: 28px;
+}
+.brand { grid-area: brand; justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; border-radius: 11px; color: var(--ink); }
 .brand:hover { color: var(--ink); }
-.brand-mark { width: 40px; height: 40px; border-radius: 11px; background: var(--accent); display: grid; place-items: center; }
-.brand b { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
-.nav { display: flex; gap: 4px; flex: 1; }
-.nav a { position: relative; display: flex; align-items: center; gap: 9px; padding: 10px 14px; border-radius: 11px; color: var(--muted); font-weight: 500; transition: color .2s var(--ease), background .2s var(--ease); }
-.nav a:hover { color: var(--ink); background: var(--raised); }
-.nav a.active { color: var(--ink); background: var(--raised); }
-.wallet-box { display: flex; align-items: center; gap: 12px; }
+.brand-mark { flex: none; width: 38px; height: 38px; border-radius: 10px; background: var(--accent); box-shadow: inset 0 -2px #1749b3; display: grid; place-items: center; }
+.brand-mark svg { display: block; transform: translateY(-1px); }
+.brand b { font: 700 19px/1 var(--sans); letter-spacing: -.03em; }
+.nav { grid-area: nav; justify-self: center; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 304px); gap: 4px; }
+.nav a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding: 3px 6px 10px;
+  border-radius: 12px;
+  color: var(--muted);
+  font: 600 12px/1.2 var(--sans);
+  white-space: nowrap;
+}
+.nav a:hover { color: var(--ink); background: var(--panel); }
+.nav a[aria-current="page"] { background: var(--hover); box-shadow: inset 0 1px var(--line-2), inset 0 -2px var(--panel); color: var(--ink); font-weight: 700; }
+.nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 5px;
+  width: 12px;
+  height: 3px;
+  margin-inline: auto;
+  background: var(--accent-hi);
+  clip-path: polygon(0 33%, 25% 33%, 25% 0, 75% 0, 75% 33%, 100% 33%, 100% 100%, 0 100%);
+}
+.nav-badge { flex: none; width: 33px; height: 33px; opacity: .84; transition: transform .18s var(--ease), opacity .18s var(--ease); }
+.nav a:hover .nav-badge, .nav a[aria-current="page"] .nav-badge { opacity: 1; transform: translateY(-1px); }
+.wallet-box { grid-area: wallet; justify-self: end; display: flex; align-items: center; gap: 12px; }
 .balance { display: flex; flex-direction: column; align-items: flex-end; font: 500 15px var(--num); line-height: 1.15; }
 .balance small { font: 500 11px var(--sans); color: var(--dim); }
-
-/* ticker */
-.ticker { display: flex; align-items: center; border-bottom: 1px solid var(--line); background: var(--panel); padding: 9px 0; overflow: hidden; }
-.tk-track { flex: 1; min-width: 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
-.tk-run { display: flex; width: max-content; animation: tick 120s linear infinite; }
-.tk-run:hover { animation-play-state: paused; }
-.tk-set { display: flex; }
-.tk-item { display: inline-flex; align-items: center; gap: 8px; padding-right: 22px; margin-right: 22px; border-right: 1px solid var(--line-2); font: 500 13px var(--num); white-space: nowrap; }
-.tk-item img { border-radius: 5px; background: var(--raised); }
-.tk-item b { font-weight: 500; color: var(--ink); }
-.tk-item span { color: var(--muted); }
-.tk-item span.up { color: var(--up); }
-.tk-item span.down { color: var(--down); }
-@keyframes tick { to { transform: translateX(-50%); } }
 
 /* arena grid */
 .arena { display: grid; gap: 16px; padding-top: 4px; align-items: start; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto 1fr; grid-template-areas: "main ticket" "pos ticket"; }
@@ -356,15 +376,16 @@ img { display: block; }
 .land-foot { display: flex; justify-content: center; padding: 24px 0 8px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tk-run { animation: none; }
   .live-dot::before { animation: none; }
   .result { animation: none; }
-  .pl-col, .pillar .coin { transition: none; }
+  .pl-col, .pillar .coin, .nav-badge { transition: none; }
 }
 
-/* wallet adapter: the top-bar button is white; the modal and dropdown follow the dark panels */
-.wallet-box .wallet-adapter-button { font-family: var(--sans) !important; font-weight: 600 !important; font-size: 14px !important; height: 40px !important; border-radius: 11px !important; padding: 0 16px !important; background: var(--ink) !important; color: var(--bg) !important; }
-.wallet-box .wallet-adapter-button:not([disabled]):hover { background: #fff !important; }
+/* wallet adapter: the top-bar button has a pressed edge; the modal and dropdown follow the dark panels */
+.wallet-box .wallet-adapter-button { font: 700 14px/1 var(--sans) !important; height: 44px !important; border-radius: 14px !important; padding: 0 18px 3px !important; background: var(--accent) !important; color: var(--on-accent) !important; box-shadow: inset 0 -4px #1749b3; }
+.wallet-box .wallet-adapter-button:not([disabled]):hover { background: #2964eb !important; }
+.wallet-box .wallet-adapter-button:not([disabled]):active { transform: translateY(2px); box-shadow: inset 0 -2px #1749b3; }
+.wallet-box .wallet-adapter-button:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 3px; }
 .wallet-adapter-button-start-icon img, .wallet-adapter-button-start-icon { width: 20px; height: 20px; }
 .wallet-adapter-modal-overlay { background: rgba(4, 4, 6, .72) !important; }
 .wallet-adapter-modal-wrapper { font-family: var(--sans) !important; background: var(--panel) !important; border: 1px solid var(--line-2); border-radius: 20px !important; box-shadow: 0 24px 64px rgba(0, 0, 0, .6) !important; }
@@ -407,20 +428,20 @@ img { display: block; }
   .hero-land { padding: 32px 24px; }
 }
 
+@media (max-width: 760px) {
+  .topbar { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand wallet" "nav nav"; gap: 12px; }
+}
+
 /* phone; last so it wins over the wallet rules above */
 @media (max-width: 560px) {
   .page { padding: 0 14px 32px; }
   .tk-foot { padding-inline: 14px; }
-  .ticker { padding: 7px 0; }
-  .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand wallet" "nav nav"; gap: 12px; padding: 12px 14px; }
-  .brand { grid-area: brand; }
-  .brand-mark { width: 34px; height: 34px; border-radius: 9px; }
+  .topbar { padding: 12px 14px; }
+  .brand-mark { width: 36px; height: 36px; border-radius: 9px; }
   .brand b { font-size: 18px; }
-  .wallet-box { grid-area: wallet; }
   .balance small { display: none; }
-  .nav { grid-area: nav; }
-  .nav a { flex: 1; justify-content: center; padding: 9px 8px; font-size: 14px; }
-  .wallet-box .wallet-adapter-button { font-size: 13px !important; height: 36px !important; padding: 0 12px !important; white-space: nowrap; }
+  .nav { width: 100%; }
+  .wallet-box .wallet-adapter-button { font-size: 13px !important; padding-inline: 14px !important; white-space: nowrap; }
   .panel, .card { padding: 14px; border-radius: 16px; }
   .podium-head h1 { font-size: 22px; }
   .faceoff { gap: 8px; }

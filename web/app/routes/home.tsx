@@ -1,6 +1,5 @@
 import { Link } from "react-router";
 import { CoinGeckoBadge } from "~/components/Arena";
-import { Ticker } from "~/components/Ticker";
 import { raceIndex } from "~/lib/board";
 import { getDuels, getRace } from "~/lib/board.server";
 import { signedPct } from "~/lib/format";
@@ -8,7 +7,7 @@ import { TopBar } from "./shell";
 import type { Route } from "./+types/home";
 
 export async function loader() {
-  // the landing still renders if CoinGecko is slow or down; the live strip just hides
+  // The landing still renders if CoinGecko is slow or down.
   const [race, duels] = await Promise.all([getRace().catch(() => null), getDuels().catch(() => [])]);
   const idx = race ? raceIndex(race) : [];
   return {
@@ -21,7 +20,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const { racers, duel } = loaderData;
   return (
     <>
-      <Ticker />
       <TopBar />
       <main className="page landing">
         <section className="hero-land seig">
