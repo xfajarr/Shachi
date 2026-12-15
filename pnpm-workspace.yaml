@@ -11,3 +11,5 @@ allowBuilds:
 overrides:
   '@solana/wallet-adapter-react': 0.15.40
   '@solana/wallet-adapter-base': 0.9.28
+  # rpc-websockets require()s uuid, and uuid 14 is ESM-only; Vercel's function loader refuses that. 11 ships CJS with the same v1().
+  'rpc-websockets>uuid': ^11.1.0
