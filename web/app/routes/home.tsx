@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { CoinGeckoBadge } from "~/components/Arena";
+import { Ticker } from "~/components/Ticker";
 import { raceIndex } from "~/lib/board";
 import { getDuels, getRace } from "~/lib/board.server";
 import { signedPct } from "~/lib/format";
@@ -20,6 +21,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const { racers, duel } = loaderData;
   return (
     <>
+      <Ticker />
       <TopBar />
       <main className="page landing">
         <section className="hero-land seig">

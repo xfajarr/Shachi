@@ -56,9 +56,9 @@ function resolveTheme(color, mode) {
     // Background
     bgRgb: isDark ? [10, 10, 10] : [255, 255, 255],
     // Fonts
-    labelFont: '11px "SF Mono", Menlo, Monaco, "Cascadia Code", monospace',
-    valueFont: '600 11px "SF Mono", Menlo, monospace',
-    badgeFont: '500 11px "SF Mono", Menlo, monospace'
+    labelFont: '11px "Mona Sans", system-ui, sans-serif',
+    valueFont: '600 11px "Mona Sans", system-ui, sans-serif',
+    badgeFont: '500 11px "Mona Sans", system-ui, sans-serif'
   };
 }
 var SERIES_COLORS = [
@@ -365,17 +365,29 @@ function renderCurve(ctx, layout, palette, pts, showFill, lineAlpha = 1, fillAlp
   const baseAlpha = ctx.globalAlpha;
   if (showFill && fillAlpha > 0.01) {
     ctx.globalAlpha = baseAlpha * fillAlpha;
+    // Shachi patch: the area under the line is a dot matrix (2px squares on a 6px grid), fading downward
+    const [cr, cg, cb] = parseRgba(strokeColor ?? palette.line);
     const grad = ctx.createLinearGradient(0, pad.top, 0, h - pad.bottom);
-    grad.addColorStop(0, palette.fillTop);
-    grad.addColorStop(1, palette.fillBottom);
+    grad.addColorStop(0, `rgba(${cr},${cg},${cb},0.75)`);
+    grad.addColorStop(1, `rgba(${cr},${cg},${cb},0.06)`);
+    ctx.save();
     ctx.beginPath();
     ctx.moveTo(pts[0][0], h - pad.bottom);
     ctx.lineTo(pts[0][0], pts[0][1]);
     drawSpline(ctx, pts);
     ctx.lineTo(pts[pts.length - 1][0], h - pad.bottom);
     ctx.closePath();
+    ctx.clip();
+    let top = h - pad.bottom;
+    for (const p of pts) if (p[1] < top) top = p[1];
+    const STEP = 6, x0 = pts[0][0], x1 = pts[pts.length - 1][0];
+    ctx.beginPath();
+    for (let x = x0 - (x0 % STEP); x <= x1; x += STEP) {
+      for (let y = h - pad.bottom - STEP; y >= top - STEP; y -= STEP) ctx.rect(x, y, 2, 2);
+    }
     ctx.fillStyle = grad;
     ctx.fill();
+    ctx.restore();
   }
   ctx.globalAlpha = baseAlpha * lineAlpha;
   ctx.beginPath();
@@ -613,7 +625,7 @@ function drawCrosshair(ctx, layout, palette, hoverX, hoverValue, hoverTime, form
   const separator = "  \xB7  ";
   ctx.save();
   ctx.globalAlpha = scrubOpacity;
-  ctx.font = '400 13px "SF Mono", Menlo, monospace';
+  ctx.font = '400 13px "Mona Sans", system-ui, sans-serif';
   const valueW = ctx.measureText(valueText).width;
   const sepW = ctx.measureText(separator).width;
   const timeW = ctx.measureText(timeText).width;
@@ -665,7 +677,7 @@ function drawMultiCrosshair(ctx, layout, palette, hoverX, hoverTime, entries, fo
   if (scrubOpacity < 0.1 || layout.w < 300) return;
   ctx.save();
   ctx.globalAlpha = scrubOpacity;
-  ctx.font = '400 13px "SF Mono", Menlo, monospace';
+  ctx.font = '400 13px "Mona Sans", system-ui, sans-serif';
   ctx.textAlign = "left";
   const timeText = formatTime(hoverTime);
   const sep = "  \xB7  ";
@@ -992,7 +1004,7 @@ function drawOrderbook(ctx, layout, palette, orderbook, dt, state, swingMagnitud
   state.labels.length = writeIdx;
   const baseAlpha = ctx.globalAlpha;
   ctx.save();
-  ctx.font = '600 13px "SF Mono", Menlo, monospace';
+  ctx.font = '600 13px "Mona Sans", system-ui, sans-serif';
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   ctx.globalAlpha = baseAlpha;
@@ -1248,7 +1260,7 @@ function drawCandleCrosshair(ctx, layout, palette, hoverX, candle, hoverTime, fo
   const time = formatTime(hoverTime);
   ctx.save();
   ctx.globalAlpha = opacity;
-  ctx.font = '400 13px "SF Mono", Menlo, monospace';
+  ctx.font = '400 13px "Mona Sans", system-ui, sans-serif';
   ctx.textAlign = "left";
   let parts;
   if (layout.w >= 400) {
@@ -1327,7 +1339,7 @@ function drawLineModeCrosshair(ctx, layout, palette, hoverX, value, hoverTime, f
   const time = formatTime(hoverTime);
   ctx.save();
   ctx.globalAlpha = opacity;
-  ctx.font = '400 13px "SF Mono", Menlo, monospace';
+  ctx.font = '400 13px "Mona Sans", system-ui, sans-serif';
   ctx.textAlign = "left";
   const parts = [
     { text: val, color: palette.line },
@@ -3690,7 +3702,7 @@ function Liveline({
           display: "block",
           fontSize: 20,
           fontWeight: 500,
-          fontFamily: '"SF Mono", Menlo, monospace',
+          fontFamily: '"Mona Sans", system-ui, sans-serif',
           color: isDark ? "rgba(255,255,255,0.85)" : "#111",
           transition: "color 0.3s",
           letterSpacing: "-0.01em",
@@ -3925,7 +3937,7 @@ function Liveline({
               /* @__PURE__ */ jsx("span", { style: {
                 width: seriesToggleCompact ? 8 : 6,
                 height: seriesToggleCompact ? 8 : 6,
-                borderRadius: "50%",
+                borderRadius: 1,
                 background: seriesColor,
                 flexShrink: 0,
                 opacity: isHidden ? 0.4 : 1,
