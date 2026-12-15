@@ -29,8 +29,8 @@ async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Pr
   }
 }
 
-interface Market { id: string; symbol: string; name: string; image: string; market_cap: number | null; market_cap_rank: number | null; current_price: number }
-const toCoin = (m: Market): BoardCoin => ({ id: m.id, symbol: m.symbol.toUpperCase(), name: m.name, image: m.image.replace("/large/", "/small/"), rank: m.market_cap_rank ?? 0, marketCap: m.market_cap ?? 0 });
+interface Market { id: string; symbol: string; name: string; image: string; market_cap: number | null; market_cap_rank: number | null; current_price: number; total_volume?: number | null }
+const toCoin = (m: Market): BoardCoin => ({ id: m.id, symbol: m.symbol.toUpperCase(), name: m.name, image: m.image.replace("/large/", "/small/"), rank: m.market_cap_rank ?? 0, marketCap: m.market_cap ?? 0, volume: m.total_volume ?? undefined });
 
 // Stablecoins, wrapped/staked copies and fund tokens barely move against each other, so they make dead duels.
 // ponytail: name heuristic; switch to CoinGecko category filters if it lets something dull through.
@@ -41,7 +41,7 @@ const readable = (m: Market) => /^[\x20-\x7e]+$/.test(m.symbol);
 
 const MAX_GAP = 0.05;
 
-const LISTED = 8;
+const LISTED = 20;
 
 /**
  * Duels: neighbours on the CoinGecko top 100 within 5% (the lower one is the challenger), plus every id in

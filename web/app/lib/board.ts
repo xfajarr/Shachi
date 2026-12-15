@@ -2,7 +2,7 @@
 // race index (races); lib/pricing.ts has the payoff.
 import { netOf, payout, realizedVol, type Side } from "./pricing";
 
-export interface BoardCoin { id: string; symbol: string; name: string; image: string; rank: number; marketCap: number }
+export interface BoardCoin { id: string; symbol: string; name: string; image: string; rank: number; marketCap: number; volume?: number }
 /** challenger sits one place below leader on CoinGecko; ratio = challenger cap / leader cap (below 1). */
 export interface Duel { id: string; challenger: BoardCoin; leader: BoardCoin; ratio: number }
 export interface Series { t: number[]; v: number[] }
